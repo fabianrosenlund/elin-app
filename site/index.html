@@ -633,6 +633,19 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .hero b,.hero small,.hero .muted,.hero .segbar,.hero .go{position:relative;z-index:1}
 .hero .segbar{justify-content:flex-start}
 .hero .go{border-radius:var(--r-btn)}
+/* Övningskort med foto (Grostund-filter i bilden + gemensam toning) */
+.pc,.hero{isolation:isolate;background:#33463A}
+.pc .ph,.hero .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s var(--ease)}
+.pc::after,.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(24,36,28,.86) 0%,rgba(24,36,28,.5) 42%,rgba(24,36,28,0) 72%),linear-gradient(rgba(37,55,43,.08),rgba(37,55,43,.08))}
+.pc,.pc b,.hero,.hero b,.hero .muted{color:#F7F6EF}
+.pc .pill{background:rgba(247,246,239,.86);color:#25372B;opacity:1;padding:4px 9px;border-radius:999px;letter-spacing:.06em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pc b{text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.pc:active .ph{transform:scale(1.04)}
+.hero{min-height:220px}
+.hero small{color:#DCE8CF}
+.hero .muted{opacity:.85}
+.hero .segbar i{background:rgba(247,246,239,.3)}.hero .segbar i.on{background:#F7F6EF}
+.hero .go{background:#F7F6EF;color:#25372B}
 /* Sektionsrubriker */
 .sec{font-size:1.05rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:14px 0 -6px}
 /* Toast med åtgärd */
@@ -1169,16 +1182,17 @@ const art=k=>ART[k]?`<svg class="art" viewBox="0 0 120 120" aria-hidden="true">$
 let pathKey='ute';
 function pathState(k){S.paths=S.paths||{};return S.paths[k]||(S.paths[k]={done:[]})}
 function pathCard(k){const P=PATHS[k],st=(S.paths||{})[k],n=st?st.done.length:0;
-  return `<button class="pc ${P.tint}" data-path="${k}"><span class="pill">${n>=7?'Klar':n?`Steg ${n+1} av 7`:'7 steg'}</span><b>${P.n}</b>${art(k)}</button>`}
+  return `<button class="pc ${P.tint}" data-path="${k}"><span class="pill">${n>=7?'Klar':n?`Steg ${n+1} av 7`:'7 steg'}</span><b>${P.n}</b>${ph(k)}</button>`}
 const TOOLS={andas:['Andas','t1','2 min'],jord:['Jordning 5-4-3-2-1','t3','3 min'],tips:['När maten känns svår','t2','Tips'],vaxa:['Svår mat, steg för steg','t4','Stege'],skal:['Skäl till förändring','t1','Arbetsblad'],minnen:['Minnen','t2','Det goda']};
-const toolCard=k=>{const[n,t,tag]=TOOLS[k];return `<button class="pc ${t}" data-go="${k}"><span class="pill">${tag}</span><b>${n}</b>${art(k)}</button>`};
+const ph=k=>`<img class="ph" src="img/${k}.webp" alt="" loading="lazy" decoding="async">`;
+const toolCard=k=>{const[n,t,tag]=TOOLS[k];return `<button class="pc ${t}" data-go="${k}"><span class="pill">${tag}</span><b>${n}</b>${ph(k)}</button>`};
 const secH=(t,more)=>`<div class="sec"><span>${t}</span>${more?`<button data-tab="${more}">Se alla</button>`:''}</div>`;
 function vOvn(){
   const a=S.activePath&&PATHS[S.activePath]?S.activePath:null;
   let hero;
   if(a){const st=pathState(a),n=st.done.length;
-    hero=`<button class="hero ${PATHS[a].tint}" data-path="${a}">${art(a)}<small>Din väg</small><b>${PATHS[a].n}</b><span class="muted">${n>=7?'Klar':`Steg ${n+1} av 7`}</span><span class="segbar">${Array.from({length:7},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><span class="go">${n>=7?'Visa':'Fortsätt'}</span></button>`}
-  else hero=`<div class="hero t1">${art('vaxa')}<small>Din väg</small><b>Välj en väg</b><span class="muted">Sju små steg, ett om dagen.</span></div>`;
+    hero=`<button class="hero ${PATHS[a].tint}" data-path="${a}">${ph(a)}<small>Din väg</small><b>${PATHS[a].n}</b><span class="muted">${n>=7?'Klar':`Steg ${n+1} av 7`}</span><span class="segbar">${Array.from({length:7},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><span class="go">${n>=7?'Visa':'Fortsätt'}</span></button>`}
+  else hero=`<div class="hero t1">${ph('vaxa')}<small>Din väg</small><b>Välj en väg</b><span class="muted">Sju små steg, ett om dagen.</span></div>`;
   return `<div class="pagehead"><h1>Övningar</h1></div>${hero}
   ${secH('Våga')}<div class="hrow">${pathCard('ute')}${pathCard('andra')}${toolCard('vaxa')}</div>
   ${secH('Lugna')}<div class="hrow">${toolCard('andas')}${toolCard('jord')}${pathCard('efter')}</div>

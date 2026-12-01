@@ -46,4 +46,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   if(u.hostname.endsWith('supabase.co'))return;
   e.respondWith(fetch(r).then(res=>{if(res.ok&&(u.origin===location.origin||/fonts\\.(googleapis|gstatic)\\.com|cdnjs\\.cloudflare\\.com/.test(u.hostname))){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))))});
 ''')
+import shutil,glob
+os.makedirs(out+'img',exist_ok=True)
+for f in glob.glob(R+'/assets/ex/*.webp'): shutil.copy(f,out+'img/')
 print('built', 'with AI' if url else 'without AI')
