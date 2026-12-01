@@ -686,6 +686,46 @@ const GOOD=['Smaken','Sällskapet','Värmen och myset','Doften','Att jag klarade
 const OKNOTE='Det gick bra.';
 const PORTION=['Mycket mindre','Mindre','Ungefär vanlig','Mer','Mycket mer'];
 const portionTxt=e=>e.portion?(e.portion==='Ungefär vanlig'?'ungefär vanlig portion':e.portion.toLowerCase()+' än vanligt'):'';
+const CHAIN=[
+  ['body','Kroppen','Hur kändes kroppen?',['Lagom mätt','Väldigt mätt','Svullen','Fortfarande hungrig','Illamående','Lugn']],
+  ['impulse','Impuls','Fick du lust att göra något efteråt?',['Ingen impuls','Kompensera','Träna','Hoppa över nästa måltid','Äta mer','Kolla kroppen']],
+  ['strategy','Strategi','Vad gjorde du för att må bättre?',['Satt kvar en stund','Pratade med någon','Gick en promenad','Andades lugnt','Gjorde något annat','Väntade ut det']]];
+const ACTED=['Nej','Delvis','Ja'];
+const chainOwn=k=>{const base=(CHAIN.find(c=>c[0]===k)||[])[3]||[];return[...new Set(S.entries.slice().reverse().flatMap(e=>(e.chain&&e.chain[k]||'').split(/,\s*|\n/)).map(x=>x.trim()).filter(x=>x&&x.length<40&&!base.includes(x)))].slice(0,4)};
+function chainFields(d){
+  const c=d.chain||{}, has=Object.values(c).some(Boolean);
+  const chips=(k,opts)=>{const cur=(c[k]||'').split(/,\s*|\n/).map(x=>x.trim());return `<div class="seg quick" data-chain="${k}">${[...chainOwn(k),...opts].map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join('')}</div>`};
+  const ta=(k,ph,lbl)=>`<textarea class="grow" rows="1" id="ch-${k}" data-ck="${k}" placeholder="${ph}" aria-label="${lbl}">${esc(c[k]||'')}</textarea>`;
+  const imp=c.impulse&&c.impulse.trim()!=='Ingen impuls';
+  return `<details class="more chain" ${has?'open':''}><summary>Kropp, impuls och strategi (valfritt)</summary>
+    ${CHAIN.map(([k,t,q,opts])=>`<div class="field"><span class="lbl">${q}</span>${chips(k,opts)}${ta(k,'Med egna ord',t)}
+      ${k==='impulse'?`<div class="chact" ${imp?'':'hidden'}><span class="lbl">Gjorde du det?</span><div class="seg" data-acted>${ACTED.map(a=>`<button type="button" data-v="${a}" aria-pressed="${c.acted===a}">${a}</button>`).join('')}</div>
+        ${ta('behavior','Vad hände, med egna ord','Vad du gjorde')}</div>`:''}</div>`).join('')}
+  </details>`;
+}
+function bindChain(root,d){
+  const c=d.chain=Object.assign({},d.chain||{});
+  const det=root.querySelector('details.chain');if(!det||det.dataset.bound)return;det.dataset.bound=1;
+  const showAct=()=>{const el=det.querySelector('.chact');if(el)el.hidden=!(c.impulse&&c.impulse.trim()!=='Ingen impuls')};
+  det.addEventListener('input',ev=>{const k=ev.target.dataset.ck;if(!k)return;c[k]=ev.target.value;
+    const box=det.querySelector(`[data-chain="${k}"]`);if(box){const cur=c[k].split(/,\s*|\n/).map(x=>x.trim());box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',cur.includes(b.dataset.v)))}
+    if(k==='impulse')showAct()});
+  det.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();
+    const box=b.closest('[data-chain]');
+    if(box){const k=box.dataset.chain,v=b.dataset.v,ta=det.querySelector('#ch-'+k);let parts=(ta.value||'').split(/,\s*/).map(x=>x.trim()).filter(Boolean);
+      if(parts.includes(v))parts=parts.filter(x=>x!==v);else{if(v==='Ingen impuls')parts=[];else parts=parts.filter(x=>x!=='Ingen impuls');parts.push(v)}
+      ta.value=parts.join(', ');c[k]=ta.value;grow(ta);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',parts.includes(x.dataset.v)));if(k==='impulse')showAct();return}
+    if(b.closest('[data-acted]')){c.acted=c.acted===b.dataset.v?'':b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===c.acted))}});
+}
+function chainClean(d){if(!d.chain)return;const c={};for(const k of ['body','impulse','acted','behavior','strategy']){const v=(d.chain[k]||'').trim();if(v)c[k]=v}
+  if(!c.impulse||c.impulse==='Ingen impuls'){delete c.acted;delete c.behavior}
+  if(Object.keys(c).length)d.chain=c;else delete d.chain}
+function chainText(d){const c=d.chain;if(!c)return'';const out=[];
+  if(c.body)out.push('Kropp: '+c.body+'.');
+  if(c.impulse)out.push('Impuls: '+c.impulse+(c.acted?' (gjorde det: '+c.acted.toLowerCase()+')':'')+'.');
+  if(c.behavior)out.push('Beteende: '+c.behavior+'.');
+  if(c.strategy)out.push('Strategi: '+c.strategy+'.');
+  return out.join(' ').replace(/\.\./g,'.')}
 const STARTERS=['Innan jag åt hände det att ','Ätstörningsrösten sa ','Det som hjälpte var ','Jag är stolt över att '];
 const guessMeal=t=>{const m=toMin(t);if(m<570)return'Frukost';if(m<660)return'Mellanmål';if(m<840)return'Lunch';if(m<1020)return'Mellanmål';if(m<1170)return'Middag';return'Kvällsmål'};
 
@@ -903,7 +943,7 @@ function noteCard(e){
   const ph=e.photo?getPhoto(e.id):null;
   return `<button class="note-card" data-edit="${e.id}"><span style="min-width:0"><span class="hw">${esc(e.what)}</span>
     <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.portion||e.portionText?`<span class="chip">${esc([portionTxt(e),e.portionText].filter(Boolean).join(', '))}</span>`:''}${e.photoAfter?'<span class="chip">Före och efter</span>':''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
-    ${e.note?`<span class="note">${esc(e.note)}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
+    ${e.note?`<span class="note">${esc(e.note)}</span>`:''}${e.chain?`<span class="note small">${esc(chainText(e))}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
 }
 const MOODS=[['Lugnt',''],['Okej',''],['Tungt','Andas gärna en stund.'],['Stressigt','Luta dig mot planen.'],['Vet inte','']];
 const checkinsOn=d=>(S.checkins||[]).filter(c=>c.date===d).sort((a,b)=>a.time.localeCompare(b.time));
@@ -1391,6 +1431,7 @@ function entrySheet(e,preset){
           <div class="seg quick" data-starter><button type="button" class="okq" data-ok aria-pressed="${d.note.trim()===OKNOTE}">Det gick bra</button>${STARTERS.map(s=>`<button type="button" data-v="${esc(s)}">${esc(s.trim())}…</button>`).join('')}</div>
           <textarea class="grow" rows="3" id="f-note" placeholder="Vad hände innan? Vad tänkte du? Vad hjälpte?" ${needNote()?'aria-required="true"':''}>${esc(d.note)}</textarea>${errField==='note'?`<p class="err" role="alert">${esc(err)}</p>`:''}</div>
         <div class="field"><div class="btnrow"><button type="button" class="toggle" id="f-out" aria-pressed="${!!d.outside}">Utanför planen</button><button type="button" class="toggle star" id="f-star" aria-pressed="${d.unplanned}">* Hetsätning eller för mycket</button></div></div>
+        ${chainFields(d)}
         <details class="more" ${d.beh.length?'open':''}><summary>Ätstörningsbeteenden (valfritt)</summary>
           <div class="field"><div class="seg b" data-multi>${BEH.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${d.beh.includes(k)}">${k} · ${l}</button>`).join('')}</div></div></details>`;
       const last=step===N-1, quick=d.kind==='dryck'&&step===0, saveNow=last||quick||!isNew;
@@ -1398,6 +1439,7 @@ function entrySheet(e,preset){
         ${isNew?'':'<button type="button" class="link-btn" data-del style="color:var(--warm);align-self:center">Ta bort</button>'}
         <div class="wz-nav">${step>0?'<button type="button" class="ghost" data-nav="-1">Tillbaka</button>':quick?'<button type="button" class="ghost" data-nav="1">Mer</button>':''}
         <button type="button" class="primary" data-nav="${saveNow?'save':'1'}">${saveNow?'Spara':'Nästa'}</button></div>`;
+      if(step===2)bindChain(wz,d);
     }
     function fail(msg,f,toStep){err=msg;errField=f;if(toStep!=null&&toStep!==step){step=toStep;draw();sheet.scrollTop=0}else draw();
       const el=$(f==='what'?'#f-what':'#f-note');if(el){el.classList.add('shake');el.focus();setTimeout(()=>el.classList.remove('shake'),400)}}
@@ -1448,7 +1490,7 @@ function entrySheet(e,preset){
       if(d.note.trim()===OKNOTE&&(d.unplanned||d.beh.length)){fail('Skriv några egna ord om vad som hände.','note',N-1);return}
       const whatChanged=!isNew&&base.what!==d.what.trim();
       d.what=d.what.trim();d.place=d.place.trim();d.company=d.company.trim();d.note=d.note.trim();d.goodText=d.goodText.trim();d.example=false;delete d.labelTouched;
-      d.portionText=(d.portionText||'').trim();if(!d.portion)d.portion=null;
+      d.portionText=(d.portionText||'').trim();if(!d.portion)d.portion=null;chainClean(d);
       if(afterChanged){if(afterData){setPhoto(d.id+'_e',afterData);d.photoAfter=true}else{d.photoAfter=false;PH.del(d.id+'_e')}}
       if(photoChanged){if(photoData){d.photo=setPhoto(d.id,photoData);if(!d.photo)toast('Fotot fick inte plats i webbläsarens minne, men loggen är sparad.')}else{d.photo=false;delPhoto(d.id)}}
       if(whatChanged&&d.kcalSrc!=='foto')d.kcal=null;
@@ -1530,7 +1572,7 @@ function pdfPreview(from,to,withEx){
   const show=[...days].reverse().find(has)||to;
   const rows=entriesOn(show).filter(e=>withEx||!e.example).slice(0,8);
   const W=[9,30,18,5,12,26];
-  const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+(e.skipped?esc(e.label)+': hoppade över':(e.outside?'(utanför planen) ':'')+esc(e.what)),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc(e.note)];
+  const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+(e.skipped?esc(e.label)+': hoppade över':(e.outside?'(utanför planen) ':'')+esc(e.what)),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc([e.note,chainText(e)].filter(Boolean).join(' '))];
   const body=rows.map(e=>`<tr>${cells(e).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+Array.from({length:Math.max(0,8-rows.length)},()=>`<tr>${W.map(()=>'<td></td>').join('')}</tr>`).join('');
   return `<div class="pdfprev" aria-hidden="true"><div class="pt">Självobservation</div>
     <div class="pd"><span>Dag och datum: ${esc(dayLabel(show))}</span><span>${esc(S.settings.name||'')}</span></div>
@@ -1617,7 +1659,7 @@ function buildPdf(from,to,opts){
     newPage();
     let y=head(d,false);doc.setFontSize(9);doc.setFont('helvetica','normal');
     list.forEach(e=>{
-      let note=e.note||'';
+      let note=e.note||'';{const ct=chainText(e);if(ct)note=(note?note+' ':'')+ct}
       if(opts.feel){
         const gd=[e.good.join(', '),e.goodText].filter(Boolean).join('. ');if(gd)note=(note?note+' ':'')+'Gott: '+gd+'.';
         if(e.before!=null||e.after!=null){const f=[e.before!=null?'före '+e.before+'/5':'',e.after!=null?'efter '+e.after+'/5':''].filter(Boolean).join(', ');note=(note?note+' ':'')+'(Oro '+f+')'}}
