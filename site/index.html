@@ -455,8 +455,14 @@ nav.tabs .plusbtn svg{width:26px;height:26px}
 .plancard{background:var(--soft);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .plancard .nextrow{border-top:0;padding-top:0}
 .plancard .leafrow .lbl{margin-left:auto;color:var(--muted);font-weight:600}
-.drinkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding-top:12px}
-.drinkrow .step button{background:var(--surface)}
+.drinkrow{display:flex;flex-direction:column;gap:8px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding-top:12px}
+.drinkrow .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drinkrow .dhead small{display:block;font-size:.8rem;color:var(--muted)}
+.drinkrow .dhead b{font-family:var(--display);font-size:1.1rem}
+.drinkrow .dadd{background:var(--surface);border:0;border-radius:999px;padding:9px 16px;font-weight:700;color:var(--ink)}
+.drinkrow .glasses{gap:2px;margin:0}
+.drinkrow .glasses button{background:none;border:0;padding:4px 3px;line-height:0}
+.drinkrow .glasses svg{width:24px;height:30px}
 .hrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
 .hrow::-webkit-scrollbar{display:none}
 .pc{flex:none;width:min(62vw,230px);height:150px;border:0;border-radius:22px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;scroll-snap-align:start;color:var(--ink);transition:transform .15s}
@@ -820,7 +826,8 @@ function vIdag(){
   <section class="plancard">
     <div class="leafrow" role="img" aria-label="${done} av ${slots.length} i planen">${slots.map(s=>leafIcon(s.done)).join('')}<span class="lbl">${done} av ${slots.length}</span></div>
     <div class="nextrow">${nx?`<div><small>Nästa i planen</small><b>${esc(nx.n)} ${esc(nx.t)}</b></div><button class="go" data-slot="${nextI}">Logga</button>`:`<div><small>Planen</small><b>${done===slots.length?'Allt loggat idag':'Inget mer just nu'}</b></div><button class="go" data-act="new">Logga</button>`}</div>
-    <div class="drinkrow"><span class="glasses" aria-label="${dn} glas">${Array.from({length:Math.max(8,dn)},(_,i)=>glass(i<dn)).join('')}</span><span class="step"><button data-act="drink-" aria-label="Ta bort ett glas">−</button><button class="add" data-act="drink+" aria-label="Lägg till ett glas">+</button></span></div>
+    <div class="drinkrow"><div class="dhead"><span><small>Dryck idag</small><b>${dn} ${dn===1?'glas':'glas'}</b></span><button class="dadd" data-act="drink+">+ Ett glas</button></div>
+      <div class="glasses" role="group" aria-label="Glas idag">${Array.from({length:Math.max(8,dn+1)},(_,i)=>`<button data-glass="${i}" aria-label="${i<dn?'Glas '+(i+1)+', tryck för att ta bort':'Lägg till glas'}">${glass(i<dn)}</button>`).join('')}</div></div>
   </section>
   ${secH('Hur känns det?')}
   <div class="moods" role="group" aria-label="Hur känns det just nu?">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${mood===m}">${m}</button>`).join('')}</div>
@@ -1558,6 +1565,7 @@ document.addEventListener('click',ev=>{
   const jd=t.closest('[data-jdel]');if(jd){if(jd.dataset.sure){S.journal=S.journal.filter(n=>n.id!==jd.dataset.jdel);save();render()}else{jd.dataset.sure='1';jd.textContent='Säker?'}return}
   const ob=t.closest('[data-ob]');if(ob){if(obStep===2)readPlan();if(obStep===3)QUAD.forEach(([k])=>{const n=$('#r-'+k),v=n&&n.value.trim();if(v){if(S.reasonsExample)S.reasons=EMPTY_R();S.reasonsExample=false;S.reasons[k].push(v);save()}});obStep=+ob.dataset.ob;render();toTop();return}
   const prm=t.closest('[data-prm]');if(prm){readPlan();S.plan.splice(+prm.dataset.prm,1);save();render();return}
+  const gl=t.closest('[data-glass]');if(gl){const i=+gl.dataset.glass,cur=drinksOn(today()),n=i<cur?i:i+1;S.drinks[today()]={n};save();render();if(n>cur&&n===6)toast('Sex glas. Kroppen tackar för vätskan.');return}
   const sl=t.closest('[data-slot]');if(sl){const s=S.plan[+sl.dataset.slot];const past=day!==today()||toMin(s.t)<toMin(nowHM())-45;entrySheet(null,{label:MEALS.some(m=>m[0]===s.n)?s.n:guessMeal(s.t),time:past?s.t:nowHM()});return}
   const ed=t.closest('[data-edit]');if(ed){const en=S.entries.find(e=>e.id===ed.dataset.edit);if(en&&en.skipped)skipSheet(en.slot,en);else entrySheet(en);return}
   const sk=t.closest('[data-skip]');if(sk){skipSheet(+sk.dataset.skip);return}
