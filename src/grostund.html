@@ -193,6 +193,11 @@ details.more[open] summary{margin-bottom:10px}
 .meals button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);font-weight:700}
 .photo{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:10px 12px;position:relative}
 .photo img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
+.photo.two{gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.ptile input{position:absolute;opacity:0;width:1px;height:1px}
+.ptile .ph-ic{cursor:pointer}
+.pseg button{font-size:.85rem}
 .photo .ph-ic{width:64px;height:64px;border-radius:12px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;flex:none;color:var(--muted)}
 .photo label.ghost{cursor:pointer;display:inline-block}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
@@ -583,6 +588,8 @@ const PLACES=['Köket','Matsalen','Skolan','Jobbet','Vardagsrummet','Restaurang'
 const COMPANY=['Ensam','Familjen','Vänner','Partner','Kollegor','Klasskompisar'];
 const GOOD=['Smaken','Sällskapet','Värmen och myset','Doften','Att jag klarade det','Ett fint minne','Lugnet'];
 const OKNOTE='Det gick bra.';
+const PORTION=['Mycket mindre','Mindre','Ungefär vanlig','Mer','Mycket mer'];
+const portionTxt=e=>e.portion?(e.portion==='Ungefär vanlig'?'ungefär vanlig portion':e.portion.toLowerCase()+' än vanligt'):'';
 const STARTERS=['Innan jag åt hände det att ','Ätstörningsrösten sa ','Det som hjälpte var ','Jag är stolt över att '];
 const guessMeal=t=>{const m=toMin(t);if(m<570)return'Frukost';if(m<660)return'Mellanmål';if(m<840)return'Lunch';if(m<1020)return'Mellanmål';if(m<1170)return'Middag';return'Kvällsmål'};
 
@@ -632,7 +639,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storage
 if(codesMigrated)save();
 const getPhoto=id=>PH.get(id);
 const setPhoto=(id,url)=>{PH.put(id,url).then(ok=>{if(!ok)toast('Fotot gick inte att spara, men loggen är sparad.')});return true};
-const delPhoto=id=>{PH.del(id)};
+const delPhoto=id=>{PH.del(id);PH.del(id+'_e')};
 let phT;PH.onLoad(()=>{clearTimeout(phT);phT=setTimeout(()=>{if(!$('#layer .sheet'))render()},60)});
 PH.migrate();
 
@@ -798,7 +805,7 @@ const drinksOn=d=>(S.drinks[d]&&S.drinks[d].n)||0;
 function noteCard(e){
   const ph=e.photo?getPhoto(e.id):null;
   return `<button class="note-card" data-edit="${e.id}"><span style="min-width:0"><span class="hw">${esc(e.what)}</span>
-    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
+    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.portion||e.portionText?`<span class="chip">${esc([portionTxt(e),e.portionText].filter(Boolean).join(', '))}</span>`:''}${e.photoAfter?'<span class="chip">Före och efter</span>':''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
     ${e.note?`<span class="note">${esc(e.note)}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
 }
 const MOODS=[['Lugnt','Skönt. Ta med dig lugnet in i nästa måltid.'],['Okej','Okej räcker gott.'],['Tungt','Tack för att du säger det. Andas gärna en stund.'],['Stressigt','Luta dig mot planen, du behöver inte bestämma allt nu.'],['Vet inte','Det är också ett svar.']];
@@ -1228,6 +1235,7 @@ function entrySheet(e,preset){
   if(!d.label){d.label=d.kind==='dryck'?'Dryck':guessMeal(d.time)}
   if(!d.kind){d.kind=(MEALS.find(m=>m[0]===d.label)||[0,'maltid'])[1]}
   if(preset)d.labelTouched=true;
+  let afterData=d.photoAfter?getPhoto(d.id+'_e'):null, afterChanged=false;
   let photoData=d.photo?getPhoto(d.id):null, photoBlob=null, photoChanged=false, aiState='', aiDesc='', ladderPick=null;
   const pointsBefore=points();
   let step=0; const N=5;
@@ -1248,10 +1256,11 @@ function entrySheet(e,preset){
       return '';
     }
     function photoBox(){
-      const txt=aiState==='busy'?'Grostund tittar på bilden…':aiState==='done'&&aiDesc?'Grostund föreslog en beskrivning. Ändra gärna.':photoData?'Sparas bland dina minnen.':'Lägg till ett foto om du vill.';
-      return `<div class="photo">${photoData?`<img src="${photoData}" alt="Ditt foto">`:`<span class="ph-ic">${CAM}</span>`}
-        <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="small">${txt}</span>
-        <span><label class="ghost small" for="f-photo">${photoData?'Byt foto':'Fota eller välj bild'}</label><input type="file" id="f-photo" accept="image/*" capture="environment"> ${photoData?'<button type="button" class="link-btn small" data-rmphoto>Ta bort</button>':''}</span></div></div>`;
+      const tile=(lbl,data,id,rm)=>`<div class="ptile">${data?`<img src="${data}" alt="Foto ${lbl.toLowerCase()}">`:`<label class="ph-ic" for="${id}">${CAM}</label>`}
+        <span class="small"><b>${lbl}</b></span>
+        <span>${data?`<button type="button" class="link-btn small" data-rmphoto="${rm}">Ta bort</button>`:`<label class="link-btn small" for="${id}">Lägg till</label>`}</span>
+        <input type="file" id="${id}" accept="image/*" capture="environment"></div>`;
+      return `<div class="photo two">${tile('Före',photoData,'f-photo','b')}${tile('Efter',afterData,'f-photo2','a')}${aiState==='busy'?'<span class="small">Grostund tittar på bilden…</span>':''}</div>`;
     }
     function draw(){
       const dots=`<div class="steps" aria-label="Steg ${step+1} av ${N}">${Array.from({length:N},(_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
@@ -1261,6 +1270,9 @@ function entrySheet(e,preset){
         ${photoBox()}
         <div class="field"><label for="f-what">Beskriv med egna ord</label><input type="text" id="f-what" value="${esc(d.what)}" placeholder="T.ex. smörgås med ost och ett glas mjölk" autocomplete="off">
           ${recent.length?`<div class="seg quick" data-quick>${recent.map(r=>`<button type="button" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}</div>
+        <div class="field"><span class="lbl">Portionen, jämfört med en vanlig (valfritt)</span>
+          <div class="seg pseg" data-portion>${PORTION.map(o=>`<button type="button" data-v="${o}" aria-pressed="${d.portion===o}">${o}</button>`).join('')}</div>
+          <input type="text" id="f-ptext" value="${esc(d.portionText||'')}" placeholder="Med egna ord, t.ex. halv tallrik pasta" aria-label="Portionen med egna ord"></div>
         <div class="field" style="max-width:180px"><label for="f-time">Klockan</label><input type="time" id="f-time" value="${esc(d.time)}"></div>`;
       if(step===1) body=`<p class="bigq">Var var du, och med vem?</p>
         <div class="field"><span class="lbl">Plats</span>${chipList('place',recentPlaces,d.place)}<input type="text" id="f-place" value="${esc(d.place)}" placeholder="Eller skriv själv, t.ex. sovrummet" aria-label="Plats"></div>
@@ -1288,7 +1300,7 @@ function entrySheet(e,preset){
         ${!last?'<button type="button" class="link-btn skip" data-nav="note">Hoppa till tankar och känslor</button>':''}${isNew?'':'<button type="button" class="link-btn" data-del style="color:var(--warm);display:block;margin:14px auto 0">Ta bort måltiden</button>'}`;
     }
     function needNote(){return d.kind!=='dryck'}
-    function sync(){const m={'f-time':'time','f-what':'what','f-place':'place','f-company':'company','f-note':'note','f-goodtext':'goodText'};for(const id in m){const el=$('#'+id);if(el)d[m[id]]=el.value}}
+    function sync(){const m={'f-ptext':'portionText','f-time':'time','f-what':'what','f-place':'place','f-company':'company','f-note':'note','f-goodtext':'goodText'};for(const id in m){const el=$('#'+id);if(el)d[m[id]]=el.value}}
     wz.addEventListener('input',ev=>{sync();
       if(ev.target.id==='f-what'){const b=wz.querySelector('[data-nav="1"]');if(b)b.disabled=!d.what.trim()}
       if(ev.target.id==='f-note'){const b=wz.querySelector('[data-nav="save"]');if(b)b.disabled=!d.what.trim()||(needNote()&&!d.note.trim())}
@@ -1296,6 +1308,7 @@ function entrySheet(e,preset){
       if(ev.target.id==='f-time'&&isNew&&!d.labelTouched){d.label=guessMeal(d.time);d.kind=(MEALS.find(m=>m[0]===d.label))[1];wz.querySelectorAll('[data-meal] button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.label))}
     });
     wz.addEventListener('change',async ev=>{
+      if(ev.target.id==='f-photo2'&&ev.target.files[0]){sync();try{const r=await shrink(ev.target.files[0]);afterData=r.data;afterChanged=true}catch(e){toast('Bilden gick inte att läsa. Prova en annan.');return}if(step===0)draw();return}
       if(ev.target.id!=='f-photo'||!ev.target.files[0])return;sync();
       try{const r=await shrink(ev.target.files[0]);photoData=r.data;photoBlob=r.blob;photoChanged=true}catch(e){toast('Bilden gick inte att läsa. Prova en annan.');return}
       if(AI&&canImages){aiState='busy';if(step===0)draw();
@@ -1308,7 +1321,8 @@ function entrySheet(e,preset){
       const b=ev.target.closest('button');if(!b)return;sync();
       if(b.closest('[data-meal]')){d.label=b.dataset.v;d.kind=MEALS.find(m=>m[0]===d.label)[1];d.labelTouched=true;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
       if(b.closest('[data-quick]')){d.what=b.dataset.v;$('#f-what').value=d.what;wz.querySelector('[data-nav="1"]').disabled=false;return}
-      if(b.hasAttribute('data-rmphoto')){photoData=null;photoBlob=null;photoChanged=true;aiState='';draw();return}
+      if(b.hasAttribute('data-rmphoto')){if(b.dataset.rmphoto==='a'){afterData=null;afterChanged=true}else{photoData=null;photoBlob=null;photoChanged=true;aiState=''}draw();return}
+      if(b.closest('[data-portion]')){const v=b.dataset.v;d.portion=d.portion===v?null:v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.portion));return}
       const pk=b.closest('[data-pick]');if(pk){const k=pk.dataset.pick;d[k]=d[k]===b.dataset.v?'':b.dataset.v;$('#f-'+k).value=d[k];pk.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d[k]));return}
       const sc=b.closest('[data-scale]');if(sc){const v=+b.dataset.v,k=sc.dataset.scale;d[k]=d[k]===v?null:v;draw();return}
       if(b.closest('[data-good]')){const v=b.dataset.v;d.good=d.good.includes(v)?d.good.filter(x=>x!==v):[...d.good,v];b.setAttribute('aria-pressed',d.good.includes(v));return}
@@ -1330,6 +1344,8 @@ function entrySheet(e,preset){
       if(d.note.trim()===OKNOTE&&(d.unplanned||d.beh.length)){step=N-1;draw();sheet.scrollTop=0;toast('Skriv några egna ord om vad som hände.');return}
       const whatChanged=!isNew&&base.what!==d.what.trim();
       d.what=d.what.trim();d.place=d.place.trim();d.company=d.company.trim();d.note=d.note.trim();d.goodText=d.goodText.trim();d.example=false;delete d.labelTouched;
+      d.portionText=(d.portionText||'').trim();if(!d.portion)d.portion=null;
+      if(afterChanged){if(afterData){setPhoto(d.id+'_e',afterData);d.photoAfter=true}else{d.photoAfter=false;PH.del(d.id+'_e')}}
       if(photoChanged){if(photoData){d.photo=setPhoto(d.id,photoData);if(!d.photo)toast('Fotot fick inte plats i webbläsarens minne, men loggen är sparad.')}else{d.photo=false;delPhoto(d.id)}}
       if(whatChanged&&d.kcalSrc!=='foto')d.kcal=null;
       const i=S.entries.findIndex(x=>x.id===d.id);if(i>=0)S.entries[i]=d;else S.entries.push(d);
@@ -1339,9 +1355,11 @@ function entrySheet(e,preset){
       if(!d.kcal&&(d.kind!=='dryck'||energyDrink)) backgroundEstimate(d.id);
       if(!isNew){closeSheet();toast('Ändringen är sparad.');return}
       celebrate(d,points()-pointsBefore,ladder);
+      if(d.photo&&!d.photoAfter)setTimeout(()=>toast('Ta gärna ett efter-foto när du ätit klart. Tryck på måltiden i dagboken.',5000),1800);
     }
     draw();
     if(d.photo&&!photoData)PH.load(d.id).then(u=>{if(u&&!photoChanged){photoData=u;if(step===0)draw()}});
+    if(d.photoAfter&&!afterData)PH.load(d.id+'_e').then(u=>{if(u&&!afterChanged){afterData=u;if(step===0)draw()}});
   });
 }
 async function backgroundEstimate(id){
@@ -1428,6 +1446,8 @@ function pdfSheet(){
    <div class="field"><label for="p-name">Namn på blanketten (valfritt)</label><input type="text" id="p-name" value="${esc(S.settings.name)}" placeholder="Lämna tomt om du vill"></div>
    <label class="switch"><span>Ta med oro före och efter, och det som var gott</span><input type="checkbox" id="p-feel" checked></label>
    <label class="switch"><span>Ta med hur du mått under dagen</span><input type="checkbox" id="p-mood" checked></label>
+   <label class="switch"><span>Ta med portionens storlek</span><input type="checkbox" id="p-portion" checked></label>
+   <label class="switch"><span>Ta med foton</span><input type="checkbox" id="p-photos" checked></label>
    <label class="switch"><span>Sammanfattning för behandlaren: måltider, dryck och utmaningar</span><input type="checkbox" id="p-sum" checked></label>
    <label class="switch"><span>Ta med Skäl till förändring</span><input type="checkbox" id="p-reasons" checked></label>
    <label class="switch"><span>Ta med exempelraderna</span><input type="checkbox" id="p-ex" ${S.entries.some(e=>e.example)&&!S.entries.some(e=>!e.example)?'checked':''}></label>
@@ -1439,8 +1459,9 @@ function pdfSheet(){
       let from=$('#p-from').value,to=$('#p-to').value;if(!from||!to){msg.textContent='Välj ett datum i båda fälten.';return}
       if(from>to)[from,to]=[to,from];
       S.settings.name=$('#p-name').value.trim();save();
-      const opts={mood:$('#p-mood').checked,feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked};
+      const opts={portion:$('#p-portion').checked,photos:$('#p-photos').checked,mood:$('#p-mood').checked,feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked};
       if(!window.jspdf){msg.textContent='PDF-verktyget kunde inte laddas. Kontrollera internetanslutningen och försök igen.';return}
+      if(opts.photos){opts.ph={};for(const e of S.entries.filter(e=>e.date>=from&&e.date<=to&&(opts.ex||!e.example))){if(e.photo){const u=await PH.load(e.id);if(u)opts.ph[e.id]=u}if(e.photoAfter){const u=await PH.load(e.id+'_e');if(u)opts.ph[e.id+'_e']=u}}}
       const res=buildPdf(from,to,opts);
       if(!res.days){msg.textContent='Det finns inga loggar mellan de datumen. Välj en annan period.';return}
       btn.disabled=true;msg.textContent='Förbereder…';
@@ -1497,7 +1518,7 @@ function buildPdf(from,to,opts){
       if(opts.feel){
         const gd=[e.good.join(', '),e.goodText].filter(Boolean).join('. ');if(gd)note=(note?note+' ':'')+'Gott: '+gd+'.';
         if(e.before!=null||e.after!=null){const f=[e.before!=null?'före '+e.before+'/5':'',e.after!=null?'efter '+e.after+'/5':''].filter(Boolean).join(', ');note=(note?note+' ':'')+'(Oro '+f+')'}}
-      const what=e.kind==='mood'?e.what:e.skipped?(e.label||'Måltid')+': hoppade över måltiden':(e.outside?'Utanför planen: ':(e.label?e.label+': ':''))+e.what+(e.photo?' [foto]':'');
+      const what=e.kind==='mood'?e.what:e.skipped?(e.label||'Måltid')+': hoppade över måltiden':(e.outside?'Utanför planen: ':(e.label?e.label+': ':''))+e.what+(opts.portion&&(e.portion||e.portionText)?' ('+[portionTxt(e),e.portionText].filter(Boolean).join(', ')+')':'')+(opts.photos&&(e.photo||e.photoAfter)?' [foto]':'');
       const cells=[[e.time],doc.splitTextToSize(what,COLS[1][1]-5),doc.splitTextToSize([e.place,e.company].filter(Boolean).join(', '),COLS[2][1]-3),[e.unplanned?'*':''],[(e.beh||[]).join(' ')],doc.splitTextToSize(note,COLS[5][1]-3)];
       const h=Math.max(...cells.map(c=>c.length))*LH+3;
       if(y+h>BOTTOM){frame(BOTTOM);footer();doc.addPage();y=head(d,true);doc.setFontSize(9);doc.setFont('helvetica','normal')}
@@ -1507,6 +1528,17 @@ function buildPdf(from,to,opts){
       y+=h;
     });
     frame(BOTTOM);footer();
+    const pl=opts.photos&&opts.ph?list.filter(e=>opts.ph[e.id]||opts.ph[e.id+'_e']):[];
+    if(pl.length){doc.addPage();doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Foton',105,16,{align:'center'});
+      doc.setFontSize(10.5);const wd=new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'long'});doc.text('Dag:',X,TOP-3);doc.text('Datum:',X+48,TOP-3);doc.setFont('helvetica','normal');doc.text(wd.charAt(0).toUpperCase()+wd.slice(1),X+9,TOP-3);doc.text(d,X+63,TOP-3);
+      let py=TOP+2;const IW=58,IH=44;
+      pl.forEach(e=>{if(py+IH+10>BOTTOM){footer(false);doc.addPage();py=20}
+        doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(e.time+'  '+(e.label?e.label+': ':'')+e.what,X,py+4);doc.setFont('helvetica','normal');
+        [['Före',opts.ph[e.id]],['Efter',opts.ph[e.id+'_e']]].forEach(([lb,u],k)=>{const x=X+k*(IW+8);doc.setFontSize(8.5);doc.text(lb,x,py+9);
+          if(u){try{const pr=doc.getImageProperties(u);const sc=Math.min(IW/pr.width,IH/pr.height);doc.addImage(u,'JPEG',x,py+11,pr.width*sc,pr.height*sc)}catch(err){}}else{doc.setDrawColor(200);doc.rect(x,py+11,IW,IH);doc.setDrawColor(30)}});
+        const pt=[portionTxt(e),e.portionText].filter(Boolean).join(', ');if(opts.portion&&pt){doc.setFontSize(9);doc.text(doc.splitTextToSize('Portion: '+pt,W-2*(IW+8)),X+2*(IW+8),py+15)}
+        py+=IH+18});
+      footer(false)}
   });
   if(opts.reasons&&Object.values(S.reasons).some(a=>a.length)){
     doc.addPage();drawReasons(doc);footer(false);
