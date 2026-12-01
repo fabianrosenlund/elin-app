@@ -564,25 +564,43 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .wz-nav{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));margin:0 -18px calc(-22px - env(safe-area-inset-bottom,0px));padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%);z-index:2}
 .wz-nav .ghost{min-width:96px}
 /* Sparat-bekräftelse */
-.done .okmark{width:132px;height:132px}
+.done .okmark{width:140px;height:140px;overflow:visible}
 .okmark .bg{fill:var(--soft)}
+.okmark .ring{fill:none;stroke:var(--leaf);stroke-width:3;opacity:0}
 .okmark .ck{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:0;opacity:0}
-.okmark .pot{fill:var(--warm);opacity:.75}
+.okmark .seed{fill:var(--accent);opacity:0}
+.okmark .pot{fill:var(--warm);opacity:.8}
+.okmark .rim{stroke:var(--warm);stroke-width:4;stroke-linecap:round}
 .okmark .stem{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
-.okmark .lf{fill:var(--accent)}.okmark .lf.b{opacity:.8}.okmark .lf.c{fill:var(--leaf)}
+.okmark .lf{fill:var(--accent)}.okmark .lf.b{opacity:.85}.okmark .lf.c{fill:var(--leaf)}
+.okmark .pollen circle{fill:var(--sun);opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .okmark .bg{transform-origin:75px 75px;animation:okpop .45s var(--spring) both}
-  .okmark .ck{opacity:1;animation:okdraw .4s .2s var(--ease) both,okout .35s 1s var(--ease) forwards}
-  .okmark .pot{transform-box:fill-box;transform-origin:center bottom;animation:potin .4s 1.15s var(--spring) both}
-  .okmark .stem{transform-origin:75px 112px;animation:grow .6s 1.35s cubic-bezier(.3,1.4,.5,1) both}
-  .okmark .lf{transform-box:fill-box;transform-origin:bottom center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
-  .okmark .lf.a{animation-delay:1.65s}.okmark .lf.b{animation-delay:1.8s}.okmark .lf.c{animation-delay:1.95s}
-  @keyframes okpop{from{transform:scale(.4);opacity:0}}
+  .okmark .bg{transform-origin:75px 75px;animation:okpop .5s var(--spring) both,bgbreath 4s 2.6s ease-in-out infinite}
+  .okmark .ring{transform-origin:75px 75px;animation:ring .9s .15s var(--ease) both}
+  .okmark .ck{opacity:1;animation:okdraw .4s .2s var(--ease) both}
+  .okmark .ckg{transform-origin:75px 75px;animation:cktoseed .45s .95s cubic-bezier(.5,0,.75,0) forwards}
+  .okmark .seed{animation:seed .5s 1.3s var(--ease) both}
+  .okmark .pot,.okmark .rim{transform-box:fill-box;transform-origin:center bottom;animation:potin .55s 1.05s var(--spring) both}
+  .okmark .stem{transform-origin:75px 112px;animation:grow .65s 1.55s cubic-bezier(.3,1.5,.5,1) both}
+  .okmark .lf{transform-box:fill-box;animation:unfurl .6s cubic-bezier(.3,1.7,.5,1) both}
+  .okmark .lf.a{transform-origin:right bottom;animation-delay:1.85s}
+  .okmark .lf.b{transform-origin:left bottom;animation-delay:2s}
+  .okmark .lf.c{transform-origin:center bottom;animation-delay:2.15s}
+  .okmark .sway{transform-origin:75px 110px;animation:sway 3.6s 2.7s ease-in-out infinite}
+  .okmark .pollen circle{animation:pollen 2.2s ease-out both}
+  .okmark .pollen circle:nth-child(1){animation-delay:2.2s}.okmark .pollen circle:nth-child(2){animation-delay:2.4s}.okmark .pollen circle:nth-child(3){animation-delay:2.55s}.okmark .pollen circle:nth-child(4){animation-delay:2.75s}.okmark .pollen circle:nth-child(5){animation-delay:2.9s}
+  @keyframes okpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes bgbreath{50%{transform:scale(1.03)}}
+  @keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.28);opacity:0}}
   @keyframes okdraw{from{stroke-dashoffset:80}}
-  @keyframes okout{to{opacity:0;transform:scale(.6);transform-origin:75px 75px}}
-  @keyframes potin{from{transform:scaleY(0);opacity:0}}
+  @keyframes cktoseed{to{transform:translateY(22px) scale(.08);opacity:0}}
+  @keyframes seed{0%{opacity:0;transform:translateY(-10px)}40%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(4px)}}
+  @keyframes potin{0%{transform:scaleY(0);opacity:0}55%{transform:scaleY(1.12) scaleX(.94)}75%{transform:scaleY(.92) scaleX(1.05)}100%{transform:scale(1)}}
   @keyframes grow{from{transform:scaleY(0)}}
-  @keyframes pop{from{transform:scale(0)}}
+  @keyframes unfurl{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(3deg)}70%{transform:rotate(-2.5deg)}}
+  @keyframes pollen{0%{opacity:0;transform:translateY(6px)}25%{opacity:.9}100%{opacity:0;transform:translate(4px,-26px)}}
+  @keyframes potin2{}
   .glasses button.new svg{animation:gpop .4s var(--spring)}@keyframes gpop{from{transform:scale(.5) translateY(4px)}}
   .scrim{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}}
   .sheet{animation:up .32s var(--ease)}@keyframes up{from{transform:translateY(40px);opacity:.4}}
@@ -1497,7 +1515,7 @@ function celebrate(d,gained,ladder){
   const [title,msg]=cheer(d,ladder);
   const {done,slots}=planStatus(d.date);
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-  $('#layer .sheet').innerHTML=`<div class="done" role="status"><svg class="okmark" viewBox="0 0 150 150" aria-hidden="true"><circle class="bg" cx="75" cy="75" r="68"/><path class="ck" d="M49 77l17 17 36-38"/><g class="pl" transform="translate(0 -8)"><path class="pot" d="M57 110h36l-4 20H61z"/><path class="stem" d="M75 110C75 90 72 70 75 52"/><path class="lf a" d="M75 88q-18-14-30-4q14 10 30 4z"/><path class="lf b" d="M75 72q18-14 30-4q-14 10-30 4z"/><path class="lf c" d="M75 54q-6-16 4-24q6 14-4 24z"/></g></svg><h2>${esc(title)}</h2><p class="muted">${esc(msg)}</p>
+  $('#layer .sheet').innerHTML=`<div class="done" role="status"><svg class="okmark" viewBox="0 0 150 150" aria-hidden="true"><circle class="ring" cx="75" cy="75" r="66"/><circle class="bg" cx="75" cy="75" r="68"/><g class="ckg"><path class="ck" d="M49 77l17 17 36-38"/></g><circle class="seed" cx="75" cy="100" r="5"/><g class="pl" transform="translate(0 -8)"><g class="sway"><path class="stem" d="M75 110C75 90 72 70 75 52"/><path class="lf a" d="M75 88q-18-14-30-4q14 10 30 4z"/><path class="lf b" d="M75 72q18-14 30-4q-14 10-30 4z"/><path class="lf c" d="M75 54q-6-16 4-24q6 14-4 24z"/></g><path class="pot" d="M57 110h36l-4 20H61z"/><path class="rim" d="M55 110h40"/></g><g class="pollen"><circle cx="58" cy="60" r="2.6"/><circle cx="94" cy="52" r="2.2"/><circle cx="86" cy="74" r="1.8"/><circle cx="62" cy="80" r="2"/><circle cx="76" cy="40" r="1.6"/></g></svg><h2>${esc(title)}</h2><p class="muted">${esc(msg)}</p>
     <div class="btnrow" style="justify-content:center">${slots.length&&d.kind!=='dryck'?`<span class="pill">${done} av ${slots.length} i planen</span>`:''}${gained>0?`<span class="pill" style="background:var(--sunk);color:var(--muted)">+${gained} blad</span>`:''}</div>
     <button class="primary" data-act="close" style="margin-top:6px;width:100%">Klart</button></div>`;
 }
