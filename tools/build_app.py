@@ -39,7 +39,7 @@ json.dump({"name":"Grostund","short_name":"Grostund","description":"Ett steg i t
 im=Image.open(R+'/assets/grostund-appikon-1024.png').convert('RGB')
 for n in (180,192,512): im.resize((n,n),Image.LANCZOS).save(out+f'icon-{n}.png')
 Image.open(R+'/assets/grostund-appikon-maskable-512.png').convert('RGB').save(out+'icon-maskable-512.png')
-open(out+'sw.js','w').write('''const C='grostund-v1';const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png'];
+open(out+'sw.js','w').write('''const C='grostund-v2';const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
