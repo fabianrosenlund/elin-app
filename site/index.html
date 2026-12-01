@@ -131,6 +131,10 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .chip.m{background:var(--soft);color:var(--accent);font-weight:700}
 .chip.star{background:var(--lilac-soft);color:var(--lilac)}
 .chip.b{background:var(--warm-soft);color:var(--warm)}
+.tl-item.ck .tl-dot svg{width:20px;height:20px}
+.ckrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ckrow input{flex:1;min-width:160px}
+.ckrow .go{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 16px;font-weight:700}
 .tl-cta.skipb{color:var(--muted);border-style:dotted}
 .okq{font-weight:700}
 .chip.g{background:color-mix(in srgb,var(--sun) 20%,var(--surface));color:var(--ink)}
@@ -560,7 +564,7 @@ function mergeData(inc){
   if(!A||!A.settings||!A.settings.onboarded){out=B}
   else{out=A;const byId=(x,y)=>{const ids=new Set((x||[]).map(e=>e.id));return [...(x||[]),...(y||[]).filter(e=>!ids.has(e.id))]};
     out.entries=byId(A.entries.filter(e=>!e.example),B.entries);out.journal=byId(A.journal,B.journal);out.ladder=byId((A.ladder||[]).filter(l=>!l.example),B.ladder);
-    out.moods=Object.assign({},B.moods,A.moods);out.drinks=Object.assign({},B.drinks,A.drinks);
+    out.moods=Object.assign({},B.moods,A.moods);out.checkins=byId(A.checkins,B.checkins);out.drinks=Object.assign({},B.drinks,A.drinks);
     if(B.reasons&&!B.reasonsExample){out.reasons=out.reasonsExample?{}:(out.reasons||{});Object.keys(B.reasons).forEach(k=>{out.reasons[k]=[...new Set([...(out.reasons[k]||[]),...B.reasons[k]])]});out.reasonsExample=false}
     out.paths=Object.assign({},B.paths,A.paths);}
   delete out.weights;delete out.goals;if(out.settings)delete out.settings.weightOn;
@@ -622,7 +626,7 @@ const EMPTY_R=()=>({stayShort:[],changeShort:[],stayLong:[],changeLong:[]});
 const DEFAULT={entries:[],plan:[{n:'Frukost',t:'07:30'},{n:'Mellanmål',t:'10:00'},{n:'Lunch',t:'12:00'},{n:'Mellanmål',t:'15:00'},{n:'Middag',t:'18:00'},{n:'Kvällsmål',t:'20:30'}],
   reasons:{stayShort:['Det känns tryggt att ha kontroll'],changeShort:['Orka träffa vänner och äta ute'],stayLong:[],changeLong:['Kunna plugga utan att tankarna tar över','Må bra i kroppen igen']},
   reasonsExample:true,settings:{noticeHidden:false,name:''},tipsRead:[],
-  drinks:{},moods:{},journal:[],ladder:[]};
+  drinks:{},moods:{},checkins:[],journal:[],ladder:[]};
 function exampleExtras(s){
   const t=today();for(let i=6;i>=0;i--)s.drinks[addDays(t,-i)]={n:i?5+(i%3):3,example:true};
   s.ladder=[['Smörgås med smör',1,2,true],['Glass på en fika',2,1,false],['Pizza med vänner',3,0,false],['Äta lunch på restaurang',4,0,false]].map(([food,fear,tries,done])=>({id:uid(),food,fear,tries,done,example:true}));
@@ -634,6 +638,8 @@ for(const k in DEFAULT) if(S[k]===undefined) S[k]=JSON.parse(JSON.stringify(DEFA
 S.settings=Object.assign({noticeHidden:false,name:''},S.settings);
 /* Ingen vikt i appen: rensa sådant som sparats av äldre versioner */
 if('weights' in S||'goals' in S||'weightOn' in S.settings){delete S.weights;delete S.goals;delete S.settings.weightOn;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!Array.isArray(S.checkins))S.checkins=[];
+Object.entries(S.moods||{}).forEach(([d,m])=>{if(m&&!S.checkins.some(c=>c.date===d))S.checkins.push({id:uid(),date:d,time:'12:00',mood:m,note:''})});S.moods={};
 let codesMigrated=false;
 S.entries.forEach(e=>{e.good=e.good||[];e.goodText=e.goodText||'';
   /* SCÄ-blankettens koder: H blir *, T blir M */
@@ -813,13 +819,20 @@ function noteCard(e){
     ${e.note?`<span class="note">${esc(e.note)}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
 }
 const MOODS=[['Lugnt','Skönt. Ta med dig lugnet in i nästa måltid.'],['Okej','Okej räcker gott.'],['Tungt','Tack för att du säger det. Andas gärna en stund.'],['Stressigt','Luta dig mot planen, du behöver inte bestämma allt nu.'],['Vet inte','Det är också ett svar.']];
+const checkinsOn=d=>(S.checkins||[]).filter(c=>c.date===d).sort((a,b)=>a.time.localeCompare(b.time));
+const lastCheckin=()=>{const l=checkinsOn(today());return l[l.length-1]||null};
+const HEAVY=['Tungt','Stressigt'];
+function checkinBlock(){const c=lastCheckin(),fresh=c&&toMin(nowHM())-toMin(c.time)<=180;
+  return `<div class="moods" role="group" aria-label="Hur mår du just nu?">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${!!fresh&&c.mood===m}">${m}</button>`).join('')}</div>
+  ${fresh?`<p class="mood-reply" role="status">${esc(MOODS.find(m=>m[0]===c.mood)[1])}</p>
+  <div class="ckrow">${HEAVY.includes(c.mood)?'<button class="go" data-go="andas">Andas 2 minuter</button>':''}<input type="text" id="ck-note" data-ck="${c.id}" value="${esc(c.note||'')}" placeholder="Med egna ord (valfritt)" aria-label="Med egna ord"></div>`:''}`}
 function greeting(){const h=new Date().getHours();return h<10?'God morgon':h<12?'God förmiddag':h<18?'God eftermiddag':'God kväll'}
 function vIdag(){
   day=today();
-  const nowM=toMin(nowHM()), {slots,done}=planStatus(day), dn=drinksOn(day), mood=S.moods[day];
+  const nowM=toMin(nowHM()), {slots,done}=planStatus(day), dn=drinksOn(day), mood=null;
   const nextI=slots.findIndex(s=>!s.done&&toMin(s.t)>=nowM-60);
   const nx=nextI>=0?slots[nextI]:null;
-  const heavy=mood==='Tungt'||mood==='Stressigt';
+  const lc=lastCheckin(),heavy=!!lc&&HEAVY.includes(lc.mood)&&toMin(nowHM())-toMin(lc.time)<=180;
   const a=S.activePath&&PATHS[S.activePath]&&pathState(S.activePath).done.length<7?S.activePath:null;
   const cards=[...(heavy?['andas','jord']:[]),...(a?[]:[]),'andas','tips','vaxa','jord'].filter((k,i,arr)=>arr.indexOf(k)===i).slice(0,3);
   return `<section class="greet"><h1>${greeting()}</h1><p class="muted">${esc(cap(dayLabel(day)))}</p></section>
@@ -829,9 +842,8 @@ function vIdag(){
     <div class="drinkrow"><div class="dhead"><span><small>Dryck idag</small><b>${dn} ${dn===1?'glas':'glas'}</b></span><button class="dadd" data-act="drink+">+ Ett glas</button></div>
       <div class="glasses" role="group" aria-label="Glas idag">${Array.from({length:Math.max(8,dn+1)},(_,i)=>`<button data-glass="${i}" aria-label="${i<dn?'Glas '+(i+1)+', tryck för att ta bort':'Lägg till glas'}">${glass(i<dn)}</button>`).join('')}</div></div>
   </section>
-  ${secH('Hur känns det?')}
-  <div class="moods" role="group" aria-label="Hur känns det just nu?">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${mood===m}">${m}</button>`).join('')}</div>
-  ${mood?`<p class="mood-reply" role="status">${esc(MOODS.find(m=>m[0]===mood)[1])}</p>`:''}
+  ${secH('Hur mår du just nu?')}
+  ${checkinBlock()}
   ${secH('För dig idag','ovn')}
   <div class="hrow">${a?pathCard(a):''}${cards.map(toolCard).join('')}</div>`;
 }
@@ -847,11 +859,12 @@ function vDagbok(){
   const {slots,done}=planStatus(day), en=energyStatus(day), dn=drinksOn(day);
   const q=QUOTES[new Date(day+'T12:00:00').getDate()%QUOTES.length];
   const used=new Set(slots.map(s=>s.entry).filter(Boolean));
-  const items=[...slots.map((s,i)=>({t:s.entry?list.find(x=>x.id===s.entry).time:s.t,s,i})),...list.filter(e=>!used.has(e.id)).map(e=>({t:e.time,e}))].sort((a,b)=>a.t.localeCompare(b.t)||(a.s?-1:1));
+  const items=[...slots.map((s,i)=>({t:s.entry?list.find(x=>x.id===s.entry).time:s.t,s,i})),...list.filter(e=>!used.has(e.id)).map(e=>({t:e.time,e})),...checkinsOn(day).map(c=>({t:c.time,c}))].sort((a,b)=>a.t.localeCompare(b.t)||(a.s?-1:1));
   const nowEl='<div class="tl-now">Nu</div>';
   let tl='',nowPlaced=!isToday;
   items.forEach(it=>{
     if(!nowPlaced&&toMin(it.t)>nowM){tl+=nowEl;nowPlaced=true}
+    if(it.c){tl+=`<div class="tl-item ck"><span class="tl-dot">${face(({Lugnt:1,Okej:2,'Vet inte':3,Tungt:4,Stressigt:4})[it.c.mood]||3)}</span><div class="tl-head"><b>Mående: ${esc(it.c.mood.toLowerCase())}</b><time>${esc(it.c.time)}</time></div>${it.c.note?`<p class="small" style="margin:0">${esc(it.c.note)}</p>`:''}</div>`;return}
     if(it.s){const e=it.s.entry&&list.find(x=>x.id===it.s.entry);const past=!isToday||toMin(it.s.t)<nowM-45;const later=isToday&&!e&&toMin(it.s.t)>nowM+60;
       tl+=`<div class="tl-item ${later?'later':''}"><span class="tl-dot">${e&&!e.skipped?leafIcon(true):past||e?DOT_MISS:DOT_OPEN}</span><div class="tl-head"><b>${esc(it.s.n)}</b><time>${esc(e?e.time:it.s.t)}</time></div>${e?noteCard(e):later?'':`<div class="btnrow"><button class="tl-cta" data-slot="${it.i}">${past?'Logga i efterhand':'Logga '+esc(it.s.n.toLowerCase())}</button>${past?`<button class="tl-cta skipb" data-skip="${it.i}">Blev inte av</button>`:''}</div>`}</div>`;
     }else tl+=`<div class="tl-item"><span class="tl-dot">${DOT_EXTRA}</span><div class="tl-head"><b>${esc(it.e.outside?'Utanför planen':it.e.label||KINDS[it.e.kind])}</b><time>${esc(it.e.time)}</time></div>${noteCard(it.e)}</div>`;
@@ -1024,8 +1037,8 @@ function skipSheet(i,ex){
         const j=S.entries.findIndex(x=>x.id===d.id);if(j>=0)S.entries[j]=d;else S.entries.push(d);save();closeSheet();render();toast(ex?'Ändringen är sparad.':'Tack för att du skrev ner det. Nästa måltid är en ny chans.')}});
   });
 }
-function moodSheet(){openSheet(`<header><h2>Hur känns det?</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
-  <div class="moods big">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${S.moods[today()]===m}">${m}</button>`).join('')}</div>`)}
+function moodSheet(){openSheet(`<header><h2>Hur mår du just nu?</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+  <div class="moods big">${MOODS.map(([m])=>`<button data-mood="${m}">${m}</button>`).join('')}</div>`)}
 const QUAD=[['stayShort','Skäl att vara kvar i ätstörningen, på kort sikt',''],['changeShort','Skäl att göra en förändring, på kort sikt','change'],['stayLong','Skäl att vara kvar i ätstörningen, på lång sikt',''],['changeLong','Skäl att göra en förändring, på lång sikt','change']];
 function weekWords(){
   const days=lastDays(14),plan=S.plan.length;
@@ -1431,6 +1444,7 @@ function pdfSheet(){
    <div class="field"><label for="p-to">Till</label><input type="date" id="p-to" value="${to}" max="${today()}"></div></div>
    <div class="field"><label for="p-name">Namn på blanketten (valfritt)</label><input type="text" id="p-name" value="${esc(S.settings.name)}" placeholder="Lämna tomt om du vill"></div>
    <label class="switch"><span>Ta med oro före och efter, och det som var gott</span><input type="checkbox" id="p-feel" checked></label>
+   <label class="switch"><span>Ta med hur du mått under dagen</span><input type="checkbox" id="p-mood" checked></label>
    <label class="switch"><span>Sammanfattning för behandlaren: måltider, dryck och utmaningar</span><input type="checkbox" id="p-sum" checked></label>
    <label class="switch"><span>Ta med Skäl till förändring</span><input type="checkbox" id="p-reasons" checked></label>
    <label class="switch"><span>Ta med exempelraderna</span><input type="checkbox" id="p-ex" ${S.entries.some(e=>e.example)&&!S.entries.some(e=>!e.example)?'checked':''}></label>
@@ -1442,7 +1456,7 @@ function pdfSheet(){
       let from=$('#p-from').value,to=$('#p-to').value;if(!from||!to){msg.textContent='Välj ett datum i båda fälten.';return}
       if(from>to)[from,to]=[to,from];
       S.settings.name=$('#p-name').value.trim();save();
-      const opts={feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked};
+      const opts={mood:$('#p-mood').checked,feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked};
       if(!window.jspdf){msg.textContent='PDF-verktyget kunde inte laddas. Kontrollera internetanslutningen och försök igen.';return}
       const res=buildPdf(from,to,opts);
       if(!res.days){msg.textContent='Det finns inga loggar mellan de datumen. Välj en annan period.';return}
@@ -1455,7 +1469,9 @@ function pdfSheet(){
 }
 function buildPdf(from,to,opts){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
-  const days=[];for(let d=from;d<=to;d=addDays(d,1)){const l=entriesOn(d).filter(e=>opts.ex||!e.example);if(l.length)days.push([d,l])}
+  const days=[];for(let d=from;d<=to;d=addDays(d,1)){const l=entriesOn(d).filter(e=>opts.ex||!e.example);
+    if(opts.mood)checkinsOn(d).forEach(c=>l.push({id:c.id,time:c.time,kind:'mood',label:'',what:'Mående: '+c.mood.toLowerCase(),note:c.note||'',place:'',company:'',beh:[],good:[],goodText:'',before:null,after:null}));
+    l.sort((a,b)=>a.time.localeCompare(b.time));if(l.length)days.push([d,l])}
   if(!days.length)return{days:0};
   const X=15,COLS=[['Kl',13],['Konsumerad\nmat och dryck',46],['Plats',28],['*',8],['K/L/M/V',19],['Sammanhang och kommentarer',66]];
   const W=COLS.reduce((s,c)=>s+c[1],0), TOP=30, HEAD=16, BOTTOM=268, LH=3.9;
@@ -1498,7 +1514,7 @@ function buildPdf(from,to,opts){
       if(opts.feel){
         const gd=[e.good.join(', '),e.goodText].filter(Boolean).join('. ');if(gd)note=(note?note+' ':'')+'Gott: '+gd+'.';
         if(e.before!=null||e.after!=null){const f=[e.before!=null?'före '+e.before+'/5':'',e.after!=null?'efter '+e.after+'/5':''].filter(Boolean).join(', ');note=(note?note+' ':'')+'(Oro '+f+')'}}
-      const what=e.skipped?(e.label||'Måltid')+': hoppade över måltiden':(e.outside?'Utanför planen: ':(e.label?e.label+': ':''))+e.what+(e.photo?' [foto]':'');
+      const what=e.kind==='mood'?e.what:e.skipped?(e.label||'Måltid')+': hoppade över måltiden':(e.outside?'Utanför planen: ':(e.label?e.label+': ':''))+e.what+(e.photo?' [foto]':'');
       const cells=[[e.time],doc.splitTextToSize(what,COLS[1][1]-5),doc.splitTextToSize([e.place,e.company].filter(Boolean).join(', '),COLS[2][1]-3),[e.unplanned?'*':''],[(e.beh||[]).join(' ')],doc.splitTextToSize(note,COLS[5][1]-3)];
       const h=Math.max(...cells.map(c=>c.length))*LH+3;
       if(y+h>BOTTOM){frame(BOTTOM);footer();doc.addPage();y=head(d,true);doc.setFontSize(9);doc.setFont('helvetica','normal')}
@@ -1558,7 +1574,9 @@ document.addEventListener('click',ev=>{
   const tab=t.closest('[data-tab]');if(tab){view=tab.dataset.tab;backTo=null;if(view==='dagbok'&&!tab.closest('nav'))day=day;render();toTop();return}
   const tk=t.closest('[data-tipok]');if(tk){S.settings.tips=Object.assign({},S.settings.tips,{[tk.dataset.tipok]:1});save();render();return}
   const go=t.closest('[data-go]');if(go){backTo=PARENT[view]?backTo:view;view=go.dataset.go;render();toTop();return}
-  const mo=t.closest('[data-mood]');if(mo){const m=mo.dataset.mood;S.moods[today()]=S.moods[today()]===m?undefined:m;save();if(mo.closest('.sheet')){closeSheet();toast(MOODS.find(x=>x[0]===m)[1],2400)}render();return}
+  const mo=t.closest('[data-mood]');if(mo){const m=mo.dataset.mood,c=lastCheckin(),n=nowHM();
+    if(c&&toMin(n)-toMin(c.time)<=15){if(c.mood===m&&!mo.closest('.sheet')){S.checkins=S.checkins.filter(x=>x.id!==c.id)}else{c.mood=m;c.time=n}}else S.checkins.push({id:uid(),date:today(),time:n,mood:m,note:''});
+    save();if(mo.closest('.sheet')){closeSheet();view='idag';day=today()}render();return}
   const pa=t.closest('[data-path]');if(pa){pathKey=pa.dataset.path;backTo=PARENT[view]?backTo:view;view='vag';render();toTop();return}
   const dd=t.closest('[data-day]');if(dd){day=dd.dataset.day;render();return}
   const jp=t.closest('[data-jp]');if(jp){const ta=$('#j-text');ta.value=(ta.value?ta.value.replace(/\s*$/,'\n'):'')+jp.dataset.jp;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);return}
@@ -1627,7 +1645,8 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('[data-tip]')&&d.open){const i=+d.dataset.tip;if(!S.tipsRead.includes(i)){S.tipsRead.push(i);save()}}},true);
 document.addEventListener('change',ev=>{if(ev.target.id!=='bk-file')return;const f=ev.target.files&&ev.target.files[0];if(!f)return;
   f.text().then(t=>mergeData(JSON.parse(t))).then(n=>{try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{const m=$('#bk-msg');if(m)m.textContent='Filen gick inte att läsa. Välj en kopia från Grostund.'})});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
+document.addEventListener('change',ev=>{const el=ev.target;if(el.id!=='ck-note')return;const c=(S.checkins||[]).find(x=>x.id===el.dataset.ck);if(c){c.note=el.value.trim();save()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet();if(ev.key==='Enter'&&ev.target.id==='ck-note'){ev.target.blur()}});
 render();
 try{const sm=sessionStorage.getItem('grostund.moved');if(sm!=null){sessionStorage.removeItem('grostund.moved');MOVED=+sm}}catch(e){}
 if(MOVED!=null)setTimeout(()=>toast(MOVED<0?'Flytten gick inte. Prova att spara en kopia som fil i stället.':`Klart. ${MOVED} loggar har flyttats hit.`,4500),300);
