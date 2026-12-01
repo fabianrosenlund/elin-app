@@ -1125,7 +1125,7 @@ function badges(){
    ['Ett steg på stegen','Du testade en mat från din utmaningsstege.',S.ladder.some(l=>l.tries>0)],
    ['Regelbunden dag','En dag där du loggade nästan alla tillfällen i planen.',fullDays>=1],
    ['Tre regelbundna dagar','Tre dagar nära planen. De behöver inte vara i rad.',fullDays>=3],
-   ['Minnessamlare','Du sparade tre måltidsminnen med foto.',E.filter(e=>e.photo).length>=3],
+   ['Minnessamlare','Du sparade tre goda måltidsminnen.',E.filter(isMem).length>=3],
    ['Båda sidor','Du skrev skäl i alla fyra rutorna.',Object.values(S.reasons).every(a=>a.length)],
    ['Välkommen tillbaka','Du kom tillbaka efter ett uppehåll. Det är alltid värt det.',back]
   ];
@@ -1155,10 +1155,12 @@ function vFramsteg(){
     <button class="primary" type="submit">Lägg till på stegen</button></form>
   <h3>Milstolpar</h3><div class="badges">${B.map(b=>`<div class="badge ${b[2]?'':'locked'}"><span class="ic">${b[2]?'✓':'○'}</span><b>${b[0]}</b><span class="small muted">${b[1]}</span></div>`).join('')}</div>`;
 }
+/* Minnen: bara måltider där personen själv markerat något gott, och inga som blev tunga */
+const isMem=e=>e.kind!=='dryck'&&((e.good||[]).length||(e.goodText||'').trim())&&!e.unplanned&&!(e.beh||[]).length&&!(e.after!=null&&e.after>=4);
 function vMinnen(){
-  const M=S.entries.filter(e=>e.photo||e.good.length||e.goodText).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const M=S.entries.filter(isMem).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   let h=`<h2>Minnen</h2>${tip('minnen','Stunder när maten var god. Bläddra här när det känns svårt.')}`;
-  if(!M.length) return h+`<div class="emptyst"><svg viewBox="0 0 120 120" aria-hidden="true">${ART.minnen}</svg><b>Inga minnen än</b><span class="small">Måltider med foto eller något gott hamnar här.</span></div>`;
+  if(!M.length) return h+`<div class="emptyst"><svg viewBox="0 0 120 120" aria-hidden="true">${ART.minnen}</svg><b>Inga minnen än</b><span class="small">Måltider där du markerat något gott hamnar här.</span></div>`;
   h+='<div class="mem">'+M.map(e=>{const ph=e.photo?getPhoto(e.id):null;const g=[e.good.join(', '),e.goodText].filter(Boolean).join('. ');
     return `<button class="memc" data-edit="${e.id}">${ph?`<img src="${ph}" alt="${esc(e.what)}">`:`<div class="nophoto">${esc(g||e.what)}</div>`}
     <div class="b"><b>${esc(e.what)}</b>${g&&ph?`<span class="small">${esc(g)}</span>`:''}<small>${esc(e.label||'')} · ${esc(shortDate(e.date))}${e.company?' · '+esc(e.company):''}${e.example?' · exempel':''}</small></div></button>`}).join('')+'</div>';
@@ -1584,7 +1586,7 @@ function cheer(d,ladder){
   if(ladder) return ['Sparat',`${at}. Ett steg på stegen: ${ladder.food.toLowerCase()}.`];
   if(d.before>=4) return ['Sparat',`${at}. Du åt fast oron var hög.`];
   if(slots.length&&done>=slots.length&&d.kind!=='dryck') return ['Sparat',`${at}. Alla måltider i planen är loggade i dag.`];
-  if(d.good.length||d.goodText) return ['Sparat',`${at}. Det goda finns under Minnen.`];
+  if(isMem(d)) return ['Sparat',`${at}. Det goda finns under Minnen.`];
   return ['Sparat',at+'.'];
 }
 function celebrate(d,gained,ladder){
