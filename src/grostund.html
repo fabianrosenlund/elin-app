@@ -1,7 +1,8 @@
 <title>Grostund</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Noto+Sans:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Noto+Sans:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Brand: Grostund (Gro brandpack, wordmark grostund-logga). Noto Sans 400/700, palette Skogsgrön #25372B, Krämvit #F2F3EB, Ljus salvia #DCE5D0, Groddgrön #86A97A (accent only, never body text).
    Layout: a diary on paper. One column; Idag is a day page with a dotted timeline where entries land at their time. Brand from the logo: forest ink, two leaf greens, paper. User's own words in the logo's rounded type. */
@@ -28,7 +29,7 @@ body{position:fixed;inset:0;width:100%;margin:0}
 #scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 body.ob #scroller{padding-bottom:24px}
 button,nav,header.top,.seg,.faces,.meals{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#app.enter{animation:viewin .18s ease-out}@keyframes viewin{from{opacity:.4;transform:translateY(6px)}}
+#app.enter{animation:viewin .16s ease-out}@keyframes viewin{from{opacity:.85;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){#app.enter{animation:none}}
 body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
   }
@@ -511,7 +512,9 @@ a.ghost{color:inherit;text-decoration:none;display:block}
 .pc .pill{background:none;padding:0;border-radius:0;color:inherit}
 .pc .art{right:-22px;top:-22px;bottom:auto;width:96px;height:96px}
 .pc b{max-width:100%;white-space:normal}
-.hrow{scroll-padding-inline:16px}
+.hrow{scroll-padding-inline:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.pc:active{transition-delay:.09s}
+button,a{touch-action:manipulation}
 .plancard{--line:color-mix(in srgb,var(--ink) 28%,transparent)}
 
 /* ---- Designsystem 2026-12-01: en knappform, tydlig tryckrespons, fasta steg i loggen, illustrationer ---- */
@@ -640,10 +643,10 @@ nav.tabs .in button:not(.plusbtn){background:none!important;-webkit-tap-highligh
 nav.tabs .in button svg{transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
 nav.tabs .in button[aria-current="page"] svg{fill:currentColor;fill-opacity:.16}
 nav.tabs .in button.hot svg{transform:scale(1.22) translateY(-1px)}
-nav.tabs .lens{position:absolute;top:6px;bottom:6px;left:0;width:var(--w,25%);border-radius:24px;pointer-events:none;z-index:0;opacity:0;
+nav.tabs .lens{will-change:transform;position:absolute;top:6px;bottom:6px;left:0;width:var(--w,25%);border-radius:24px;pointer-events:none;z-index:0;opacity:0;
   background:color-mix(in srgb,var(--ink) 9%,transparent);transform:translateX(var(--x,0)) scale(1,1);
   transition:transform .5s cubic-bezier(.28,1.4,.42,1),background .25s,box-shadow .25s,opacity .2s}
-nav.tabs .in.drag .lens{transform:translateX(var(--x,0)) scale(var(--sx,1.22),1.4);transition:transform .14s ease-out,background .2s,box-shadow .2s;
+nav.tabs .in.drag .lens{z-index:3;transform:translateX(var(--x,0)) scale(var(--sx,1.22),1.4);transition:transform .06s linear,background .2s,box-shadow .2s;
   background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),inset 3px 0 5px -3px rgba(255,70,170,.45),inset -3px 0 5px -3px rgba(40,200,255,.5),inset 0 -3px 6px -4px rgba(255,220,90,.4),0 10px 26px rgba(20,30,22,.2)}
 nav.tabs > .plusbtn{pointer-events:auto;flex:none;width:64px;height:64px;margin:0;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(20,30,22,.28)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs .in{border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}:root:not([data-theme="light"]) nav.tabs .lens{background:rgba(255,255,255,.1)}:root:not([data-theme="light"]) nav.tabs .in.drag .lens{background:rgba(255,255,255,.14)}}
@@ -1189,7 +1192,8 @@ function pathState(k){S.paths=S.paths||{};return S.paths[k]||(S.paths[k]={done:[
 function pathCard(k){const P=PATHS[k],st=(S.paths||{})[k],n=st?st.done.length:0;
   return `<button class="pc ${P.tint}" data-path="${k}"><span class="pill">${n>=7?'Klar':n?`Steg ${n+1} av 7`:'7 steg'}</span><b>${P.n}</b>${ph(k)}</button>`}
 const TOOLS={andas:['Andas','t1','2 min'],jord:['Jordning 5-4-3-2-1','t3','3 min'],tips:['När maten känns svår','t2','Tips'],vaxa:['Svår mat, steg för steg','t4','Stege'],skal:['Skäl till förändring','t1','Arbetsblad'],minnen:['Minnen','t2','Det goda']};
-const ph=k=>`<img class="ph" src="img/${k}.webp" alt="" loading="lazy" decoding="async">`;
+const ph=k=>`<img class="ph" src="img/${k}.webp" alt="" decoding="async">`;
+['andas','jord','tips','vaxa','skal','minnen','ute','andra','efter'].forEach(k=>{const i=new Image();i.decoding='async';i.src=`img/${k}.webp`});
 const toolCard=k=>{const[n,t,tag]=TOOLS[k];return `<button class="pc ${t}" data-go="${k}"><span class="pill">${tag}</span><b>${n}</b>${ph(k)}</button>`};
 const secH=(t,more)=>`<div class="sec"><span>${t}</span>${more?`<button data-tab="${more}">Se alla</button>`:''}</div>`;
 function vOvn(){
@@ -1883,19 +1887,21 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
 function lensTo(x){const tb=$('#tabs'),L=tb&&tb.querySelector('.lens');if(!L)return;
   const bs=[...tb.querySelectorAll('[data-tab]')];if(!bs.length||!bs[0].offsetWidth)return;
   const w=bs[0].offsetWidth;L.style.setProperty('--w',w+'px');
-  if(x==null){const a=tb.querySelector('[aria-current]');L.style.opacity=a?1:0;if(a)L.style.setProperty('--x',a.offsetLeft+'px');bs.forEach(b=>b.classList.remove('hot'));return null}
+  if(x==null){if(tb.classList.contains('drag'))return null;const a=tb.querySelector('[aria-current]');L.style.opacity=a?1:0;if(a)L.style.setProperty('--x',a.offsetLeft+'px');bs.forEach(b=>b.classList.remove('hot'));return null}
   const r=tb.getBoundingClientRect(),k=r.width/tb.offsetWidth||1,cx=Math.max(bs[0].offsetLeft,Math.min((x-r.left)/k-w/2,bs[bs.length-1].offsetLeft));
   L.style.opacity=1;L.style.setProperty('--x',cx+'px');
   let hit=bs[0],d=1e9;bs.forEach(b=>{const dd=Math.abs(b.offsetLeft-cx);if(dd<d){d=dd;hit=b}});
   bs.forEach(b=>b.classList.toggle('hot',b===hit));return hit}
 (()=>{const tb=$('#tabs');let dr=null,skip=false;
+  const go=k=>{if(k===view&&!backTo)return false;view=k;backTo=null;render();const sc=$('#scroller');if(sc)sc.scrollTop=0;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}return true};
   const end=ev=>{if(!dr)return;const hit=lensTo(ev.clientX);tb.classList.remove('drag');tb.style.removeProperty('--sx');dr=null;
-    if(hit){skip=true;setTimeout(()=>skip=false,400);if(hit.dataset.tab!==view||backTo){view=hit.dataset.tab;backTo=null;render();toTop();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}else lensTo()}};
+    if(hit){skip=true;setTimeout(()=>skip=false,400);go(hit.dataset.tab)}lensTo()};
   tb.addEventListener('pointerdown',ev=>{if(!ev.target.closest('[data-tab]'))return;dr={x:ev.clientX,t:performance.now()};try{tb.setPointerCapture(ev.pointerId)}catch(_){}tb.classList.add('drag');lensTo(ev.clientX)});
   tb.addEventListener('pointermove',ev=>{if(!dr)return;const now=performance.now(),v=(ev.clientX-dr.x)/Math.max(8,now-dr.t);dr.x=ev.clientX;dr.t=now;
-    tb.style.setProperty('--sx',(1.22+Math.min(Math.abs(v)*.18,.3)).toFixed(3));lensTo(ev.clientX)});
+    tb.style.setProperty('--sx',(1.22+Math.min(Math.abs(v)*.18,.3)).toFixed(3));const hit=lensTo(ev.clientX);if(hit)go(hit.dataset.tab)});
   tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',ev=>{if(!dr)return;dr=null;tb.classList.remove('drag');lensTo()});
   tb.addEventListener('click',ev=>{if(skip){ev.stopPropagation();ev.preventDefault()}},true);
+  tb.addEventListener('contextmenu',ev=>ev.preventDefault());
   addEventListener('resize',()=>lensTo());
 })();
 render();
