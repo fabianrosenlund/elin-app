@@ -118,9 +118,11 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .chip.star{background:var(--lilac-soft);color:var(--lilac)}
 .chip.b{background:var(--warm-soft);color:var(--warm)}
 .tl-item.ck .tl-dot svg{width:20px;height:20px}
-.ckrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ckrow input{flex:1;min-width:160px}
-.ckrow .go{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 16px;font-weight:700}
+.ckrow{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.ckrow .ghost{align-self:flex-end;min-width:120px}
+.ckrow .ghost:disabled{opacity:.6}
+.ckandas{align-self:flex-start}
+.ckandas{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 16px;font-weight:700}
 .tl-cta.skipb{color:var(--muted);border-style:dotted}
 .okq{font-weight:700}
 .chip.g{background:color-mix(in srgb,var(--sun) 20%,var(--surface));color:var(--ink)}
@@ -165,8 +167,9 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .hint{font-size:.84rem;color:var(--muted)}
 input,textarea,select{font-size:16px}
 input[type=text],input[type=time],input[type=number],input[type=date],textarea,select{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-input#f-what,textarea#f-note,input#f-goodtext{font-family:var(--hand);font-size:1.05rem;font-weight:700;padding:10px 12px;line-height:1.3}
+#f-what,textarea#f-note,#f-goodtext{font-family:var(--hand);font-size:1.05rem;font-weight:700;padding:10px 12px;line-height:1.3}
 textarea{min-height:110px;resize:vertical}
+textarea.grow{min-height:46px;resize:none;overflow:hidden;line-height:1.35}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .two>*{min-width:0}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;min-height:46px;text-align:left}
@@ -815,7 +818,7 @@ const HEAVY=['Tungt','Stressigt'];
 function checkinBlock(){const c=lastCheckin(),fresh=c&&toMin(nowHM())-toMin(c.time)<=180;
   return `<div class="moods" role="group" aria-label="Hur mår du just nu?">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${!!fresh&&c.mood===m}">${m}</button>`).join('')}</div>
   ${fresh?`<p class="mood-reply" role="status">${esc(MOODS.find(m=>m[0]===c.mood)[1])}</p>
-  <div class="ckrow">${HEAVY.includes(c.mood)?'<button class="go" data-go="andas">Andas 2 minuter</button>':''}<input type="text" id="ck-note" data-ck="${c.id}" value="${esc(c.note||'')}" placeholder="Med egna ord (valfritt)" aria-label="Med egna ord"></div>`:''}`}
+  ${HEAVY.includes(c.mood)?'<button class="go ckandas" data-go="andas">Andas 2 minuter</button>':''}<div class="ckrow"><textarea class="grow" rows="1" id="ck-note" data-ck="${c.id}" placeholder="Vill du skriva något om det? (valfritt)" aria-label="Med egna ord">${esc(c.note||'')}</textarea><button class="ghost" data-act="ckSave" data-ck="${c.id}" disabled>${c.note?'Sparat ✓':'Spara'}</button></div>`:''}`}
 function greeting(){const h=new Date().getHours();return h<10?'God morgon':h<12?'God förmiddag':h<18?'God eftermiddag':'God kväll'}
 function vIdag(){
   day=today();
@@ -1268,11 +1271,11 @@ function entrySheet(e,preset){
       if(step===0) body=`<p class="bigq">Vad har du ätit eller druckit?</p>
         <div class="meals" data-meal>${MEALS.map(([l])=>`<button type="button" data-v="${l}" aria-pressed="${d.label===l}">${MEAL_IC[l]}${l}</button>`).join('')}</div>
         ${photoBox()}
-        <div class="field"><label for="f-what">Beskriv med egna ord</label><input type="text" id="f-what" value="${esc(d.what)}" placeholder="T.ex. smörgås med ost och ett glas mjölk" autocomplete="off">
+        <div class="field"><label for="f-what">Beskriv med egna ord</label><textarea class="grow" rows="1" id="f-what" placeholder="T.ex. smörgås med ost och ett glas mjölk" autocomplete="off">${esc(d.what)}</textarea>
           ${recent.length?`<div class="seg quick" data-quick>${recent.map(r=>`<button type="button" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}</div>
         <div class="field"><span class="lbl">Portionen, jämfört med en vanlig (valfritt)</span>
           <div class="seg pseg" data-portion>${PORTION.map(o=>`<button type="button" data-v="${o}" aria-pressed="${d.portion===o}">${o}</button>`).join('')}</div>
-          <input type="text" id="f-ptext" value="${esc(d.portionText||'')}" placeholder="Med egna ord, t.ex. halv tallrik pasta" aria-label="Portionen med egna ord"></div>
+          <textarea class="grow" rows="1" id="f-ptext" placeholder="Med egna ord, t.ex. halv tallrik pasta" aria-label="Portionen med egna ord">${esc(d.portionText||'')}</textarea></div>
         <div class="field" style="max-width:180px"><label for="f-time">Klockan</label><input type="time" id="f-time" value="${esc(d.time)}"></div>`;
       if(step===1) body=`<p class="bigq">Var var du, och med vem?</p>
         <div class="field"><span class="lbl">Plats</span>${chipList('place',recentPlaces,d.place)}<input type="text" id="f-place" value="${esc(d.place)}" placeholder="Eller skriv själv, t.ex. sovrummet" aria-label="Plats"></div>
@@ -1282,7 +1285,7 @@ function entrySheet(e,preset){
         <div class="field"><span class="lbl">Efteråt</span>${faces('after',d.after)}</div>${feelReact()}`;
       if(step===3) body=`<p class="bigq">Fanns det något gott eller fint med måltiden?</p>
         <div class="seg gd" data-good>${GOOD.map(g=>`<button type="button" data-v="${esc(g)}" aria-pressed="${d.good.includes(g)}">${esc(g)}</button>`).join('')}</div>
-        <div class="field"><label for="f-goodtext">Med egna ord (valfritt)</label><input type="text" id="f-goodtext" value="${esc(d.goodText)}" placeholder="T.ex. vi skrattade mycket vid bordet"></div>
+        <div class="field"><label for="f-goodtext">Med egna ord (valfritt)</label><textarea class="grow" rows="1" id="f-goodtext" placeholder="T.ex. vi skrattade mycket vid bordet">${esc(d.goodText)}</textarea></div>
         ${isNew&&openLadder.length?`<div class="field"><span class="lbl">Var det ett steg på din utmaningsstege?</span><div class="seg" data-ladder>${openLadder.map(l=>`<button type="button" data-v="${l.id}" aria-pressed="${ladderPick===l.id}">${esc(l.food)}</button>`).join('')}</div></div>`:''}`;
       if(step===4) body=`<p class="bigq">Vad tänkte och kände du?</p>
         <div class="field"><label for="f-note">Tankar och känslor${needNote()?' <span class="req">(behövs för att spara)</span>':''}</label>
@@ -1628,6 +1631,7 @@ document.addEventListener('click',ev=>{
   if(act==='weekNext'){day=addDays(day,7);if(day>today())day=today();render()}
   if(act==='plus')plusSheet();
   if(act==='plusMeal'){closeSheet();const {slots}=planStatus(today()),nowM=toMin(nowHM()),i=slots.findIndex(x=>!x.done&&toMin(x.t)>=nowM-60);day=today();entrySheet(null,i>=0?{label:MEALS.some(m=>m[0]===slots[i].n)?slots[i].n:guessMeal(slots[i].t),time:nowHM()}:undefined)}
+  if(act==='ckSave'){const el=$('#ck-note'),c=(S.checkins||[]).find(x=>x.id===a.dataset.ck);if(c&&el){c.note=el.value.trim();save();a.textContent='Sparat ✓';a.disabled=true;el.blur();toast('Sparat i dagboken.',2200)}return}
   if(act==='plusOutside'){closeSheet();day=today();entrySheet(null,{outside:true,time:nowHM(),label:guessMeal(nowHM())});return}
   if(act==='plusDrink'){const d=today(),n=drinksOn(d)+1;S.drinks[d]={n};save();closeSheet();render();toast(`Ett glas till. ${n} idag.`,2200)}
   if(act==='plusMood')moodSheet();
@@ -1661,7 +1665,11 @@ document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matche
 document.addEventListener('change',ev=>{if(ev.target.id!=='bk-file')return;const f=ev.target.files&&ev.target.files[0];if(!f)return;
   f.text().then(t=>mergeData(JSON.parse(t))).then(n=>{try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{const m=$('#bk-msg');if(m)m.textContent='Filen gick inte att läsa. Välj en kopia från Grostund.'})});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.id!=='ck-note')return;const c=(S.checkins||[]).find(x=>x.id===el.dataset.ck);if(c){c.note=el.value.trim();save()}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet();if(ev.key==='Enter'&&ev.target.id==='ck-note'){ev.target.blur()}});
+/* Fritextfält växer med texten, så att hela texten går att läsa */
+const grow=el=>{if(!el||el.tagName!=='TEXTAREA')return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+document.addEventListener('input',ev=>{grow(ev.target);if(ev.target.id==='ck-note'){const b=document.querySelector('[data-act="ckSave"]'),c=(S.checkins||[]).find(x=>x.id===ev.target.dataset.ck);if(b){const ch=ev.target.value.trim()!==((c&&c.note)||'');b.disabled=!ch;b.textContent=ch?'Spara':'Sparat ✓'}}});
+new MutationObserver(()=>requestAnimationFrame(()=>document.querySelectorAll('textarea').forEach(grow))).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
 render();
 try{const sm=sessionStorage.getItem('grostund.moved');if(sm!=null){sessionStorage.removeItem('grostund.moved');MOVED=+sm}}catch(e){}
 if(MOVED!=null)setTimeout(()=>toast(MOVED<0?'Flytten gick inte. Prova att spara en kopia som fil i stället.':`Klart. ${MOVED} loggar har flyttats hit.`,4500),300);
