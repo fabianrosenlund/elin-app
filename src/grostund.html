@@ -117,6 +117,8 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .chip.m{background:var(--soft);color:var(--accent);font-weight:700}
 .chip.star{background:var(--lilac-soft);color:var(--lilac)}
 .chip.b{background:var(--warm-soft);color:var(--warm)}
+.tl-cta.skipb{color:var(--muted);border-style:dotted}
+.okq{font-weight:700}
 .chip.g{background:color-mix(in srgb,var(--sun) 20%,var(--surface));color:var(--ink)}
 .chip.ex{border:1px dashed var(--muted);background:none}
 .empty{padding:24px 18px;text-align:center;color:var(--muted)}
@@ -503,14 +505,31 @@ a.ghost{color:inherit;text-decoration:none;display:block}
 <script>
 (function(){
 const KEY='grostund.v1', PKEY='grostund.ph.';
+/* Foton sparas i webbläsarens databas (IndexedDB), som rymmer tusentals bilder. Äldre foton i localStorage flyttas dit. */
+const PH=(()=>{let dbp=null;const cache=new Map(),loading=new Set();let onLoad=()=>{};
+  const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('grostund',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const run=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('photos',mode),st=t.objectStore('photos');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
+  const legacy=id=>{try{return localStorage.getItem(PKEY+id)}catch(e){return null}};
+  return {
+    onLoad(f){onLoad=f},
+    get(id){if(cache.has(id))return cache.get(id);const l=legacy(id);if(l)return l;
+      if(!loading.has(id)){loading.add(id);run('readonly',st=>st.get(id)).then(v=>{loading.delete(id);if(v){cache.set(id,v);onLoad(id)}}).catch(()=>loading.delete(id))}return null},
+    load(id){if(cache.has(id))return Promise.resolve(cache.get(id));const l=legacy(id);if(l)return Promise.resolve(l);return run('readonly',st=>st.get(id)).then(v=>{if(v)cache.set(id,v);return v||null}).catch(()=>null)},
+    put(id,url){cache.set(id,url);return run('readwrite',st=>st.put(url,id)).then(()=>{try{localStorage.removeItem(PKEY+id)}catch(e){}return true}).catch(()=>{try{localStorage.setItem(PKEY+id,url);return true}catch(e){return false}})},
+    del(id){cache.delete(id);try{localStorage.removeItem(PKEY+id)}catch(e){}return run('readwrite',st=>st.delete(id)).catch(()=>{})},
+    all(){return run('readonly',st=>st.getAllKeys()).then(keys=>Promise.all((keys||[]).map(k=>run('readonly',st=>st.get(k)).then(v=>[k,v])))).catch(()=>[]).then(rows=>{const o={};rows.forEach(([k,v])=>{if(v)o[k]=v});
+      try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PKEY)&&!o[k.slice(PKEY.length)])o[k.slice(PKEY.length)]=localStorage.getItem(k)}}catch(e){}return o})},
+    migrate(){let ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PKEY))ks.push(k)}}catch(e){return Promise.resolve(0)}
+      return ks.reduce((p,k)=>p.then(n=>{const v=localStorage.getItem(k),id=k.slice(PKEY.length);return run('readwrite',st=>st.put(v,id)).then(()=>{cache.set(id,v);localStorage.removeItem(k);return n+1}).catch(()=>n)}),Promise.resolve(0))}
+  }})();
 /* Move data saved under the app's old name to the new keys, once. */
 try{if(!localStorage.getItem(KEY)){const OLD='el'+'in.v1',OLDP='el'+'in.ph.',old=localStorage.getItem(OLD);
   if(old){localStorage.setItem(KEY,old);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(OLDP))ks.push(k)}
     ks.forEach(k=>{localStorage.setItem(PKEY+k.slice(OLDP.length),localStorage.getItem(k));localStorage.removeItem(k)});localStorage.removeItem(OLD)}}}catch(e){}
 /* ---- Move and backup: copy everything saved on this phone to a file or to another address ---- */
 const OLDHOST=/^prejektelin\./.test(location.hostname), NEWURL='https://grostund.netlify.app/';
-function dumpData(withPhotos=true){const o={grostund:1,at:new Date().toISOString(),data:null,photos:{}};
-  try{o.data=localStorage.getItem(KEY);if(withPhotos)for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PKEY))o.photos[k.slice(PKEY.length)]=localStorage.getItem(k)}}catch(e){}return o}
+async function dumpData(withPhotos=true){const o={grostund:1,at:new Date().toISOString(),data:null,photos:{}};
+  try{o.data=localStorage.getItem(KEY)}catch(e){}if(withPhotos)o.photos=await PH.all();return o}
 function mergeData(inc){
   if(!inc||!inc.grostund||!inc.data)throw new Error('fel');
   const B=JSON.parse(inc.data);let A=null;try{A=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -523,13 +542,13 @@ function mergeData(inc){
     out.paths=Object.assign({},B.paths,A.paths);}
   delete out.weights;delete out.goals;if(out.settings)delete out.settings.weightOn;
   localStorage.setItem(KEY,JSON.stringify(out));
-  Object.entries(inc.photos||{}).forEach(([id,u])=>{try{if(!localStorage.getItem(PKEY+id))localStorage.setItem(PKEY+id,u)}catch(e){}});
-  return (B.entries||[]).filter(e=>!e.example).length;
+  const n=(B.entries||[]).filter(e=>!e.example).length;
+  return Promise.all(Object.entries(inc.photos||{}).map(([id,u])=>PH.put(id,u))).then(()=>n);
 }
 const b64=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
 let MOVED=null;
-try{const m=location.hash.match(/^#flytt=(.+)$/);if(m){MOVED=mergeData(JSON.parse(unb64(m[1])));history.replaceState(null,'',location.pathname)}}catch(e){MOVED=-1;history.replaceState(null,'',location.pathname)}
+try{const m=location.hash.match(/^#flytt=(.+)$/);if(m){const pm=mergeData(JSON.parse(unb64(m[1])));history.replaceState(null,'',location.pathname);pm.then(n=>{try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{MOVED=-1});MOVED=undefined}}catch(e){MOVED=-1;history.replaceState(null,'',location.pathname)}
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -553,6 +572,7 @@ const FEEL=['Lugn','Lite orolig','Orolig','Mycket orolig','Panik'];
 const PLACES=['Köket','Matsalen','Skolan','Jobbet','Vardagsrummet','Restaurang','Ute'];
 const COMPANY=['Ensam','Familjen','Vänner','Partner','Kollegor','Klasskompisar'];
 const GOOD=['Smaken','Sällskapet','Värmen och myset','Doften','Att jag klarade det','Ett fint minne','Lugnet'];
+const OKNOTE='Det gick bra.';
 const STARTERS=['Innan jag åt hände det att ','Ätstörningsrösten sa ','Det som hjälpte var ','Jag är stolt över att '];
 const guessMeal=t=>{const m=toMin(t);if(m<570)return'Frukost';if(m<660)return'Mellanmål';if(m<840)return'Lunch';if(m<1020)return'Mellanmål';if(m<1170)return'Middag';return'Kvällsmål'};
 
@@ -598,9 +618,11 @@ S.entries.forEach(e=>{e.good=e.good||[];e.goodText=e.goodText||'';
   if((e.beh||[]).includes('H'))e.unplanned=true;e.beh=[...new Set((e.beh||[]).filter(b=>b!=='H').map(b=>b==='T'?'M':b))].sort((a,b)=>'KLMV'.indexOf(a)-'KLMV'.indexOf(b))});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}};
 if(codesMigrated)save();
-const getPhoto=id=>{try{return localStorage.getItem(PKEY+id)}catch(e){return null}};
-const setPhoto=(id,url)=>{try{localStorage.setItem(PKEY+id,url);return true}catch(e){return false}};
-const delPhoto=id=>{try{localStorage.removeItem(PKEY+id)}catch(e){}};
+const getPhoto=id=>PH.get(id);
+const setPhoto=(id,url)=>{PH.put(id,url).then(ok=>{if(!ok)toast('Fotot gick inte att spara, men loggen är sparad.')});return true};
+const delPhoto=id=>{PH.del(id)};
+let phT;PH.onLoad(()=>{clearTimeout(phT);phT=setTimeout(()=>{if(!$('#layer .sheet'))render()},60)});
+PH.migrate();
 
 /* ---------- Claude (background estimates) ---------- */
 const ON_CLAUDE=!!(window.claude&&window.claude.use);
@@ -669,7 +691,7 @@ Svara ENDAST med JSON i formen {"beskrivning":"kort, vänlig beskrivning på sve
   catch(e){return null}
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{const M=640,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  img.onload=()=>{const M=480,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const data=c.toDataURL('image/jpeg',.72);c.toBlob(b=>res({data,blob:b}),'image/jpeg',.8)};
   img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 
@@ -756,15 +778,15 @@ function tip(key,text){const seen=S.settings.tips||{};if(seen[key])return '';
   return `<div class="tipnote" role="note"><span class="ic">${ICONS.info}</span><p>${text}</p><button class="x" data-tipok="${key}" aria-label="Okej, dölj">×</button></div>`}
 function entriesOn(d){return S.entries.filter(e=>e.date===d).sort((a,b)=>a.time.localeCompare(b.time))}
 function planStatus(d){
-  const eaten=entriesOn(d).filter(e=>e.kind!=='dryck'),used=new Set();
-  const slots=S.plan.map(p=>{const pm=toMin(p.t);let best=null,bd=91;eaten.forEach(e=>{if(used.has(e.id))return;const dd=Math.abs(toMin(e.time)-pm);if(dd<bd){bd=dd;best=e}});if(best)used.add(best.id);return {...p,done:!!best,entry:best?best.id:null}});
+  const eaten=entriesOn(d).filter(e=>e.kind!=='dryck'&&!e.outside),used=new Set();
+  const slots=S.plan.map((p,i)=>{const pm=toMin(p.t);let best=eaten.find(e=>e.skipped&&e.slot===i&&!used.has(e.id))||null,bd=91;if(!best)eaten.forEach(e=>{if(used.has(e.id)||(e.skipped&&e.slot!==i))return;const dd=Math.abs(toMin(e.time)-pm);if(dd<bd){bd=dd;best=e}});if(best)used.add(best.id);return {...p,done:!!best&&!best.skipped,skipped:!!(best&&best.skipped),entry:best?best.id:null}});
   return {slots,done:slots.filter(s=>s.done).length};
 }
 const drinksOn=d=>(S.drinks[d]&&S.drinks[d].n)||0;
 function noteCard(e){
   const ph=e.photo?getPhoto(e.id):null;
   return `<button class="note-card" data-edit="${e.id}"><span style="min-width:0"><span class="hw">${esc(e.what)}</span>
-    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.unplanned?'<span class="chip star">* oplanerat / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
+    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
     ${e.note?`<span class="note">${esc(e.note)}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
 }
 const MOODS=[['Lugnt','Skönt. Ta med dig lugnet in i nästa måltid.'],['Okej','Okej räcker gott.'],['Tungt','Tack för att du säger det. Andas gärna en stund.'],['Stressigt','Luta dig mot planen, du behöver inte bestämma allt nu.'],['Vet inte','Det är också ett svar.']];
@@ -807,8 +829,8 @@ function vDagbok(){
   items.forEach(it=>{
     if(!nowPlaced&&toMin(it.t)>nowM){tl+=nowEl;nowPlaced=true}
     if(it.s){const e=it.s.entry&&list.find(x=>x.id===it.s.entry);const past=!isToday||toMin(it.s.t)<nowM-45;const later=isToday&&!e&&toMin(it.s.t)>nowM+60;
-      tl+=`<div class="tl-item ${later?'later':''}"><span class="tl-dot">${e?leafIcon(true):past?DOT_MISS:DOT_OPEN}</span><div class="tl-head"><b>${esc(it.s.n)}</b><time>${esc(e?e.time:it.s.t)}</time></div>${e?noteCard(e):later?'':`<button class="tl-cta" data-slot="${it.i}">${past?'Logga i efterhand':'Logga '+esc(it.s.n.toLowerCase())}</button>`}</div>`;
-    }else tl+=`<div class="tl-item"><span class="tl-dot">${DOT_EXTRA}</span><div class="tl-head"><b>${esc(it.e.label||KINDS[it.e.kind])}</b><time>${esc(it.e.time)}</time></div>${noteCard(it.e)}</div>`;
+      tl+=`<div class="tl-item ${later?'later':''}"><span class="tl-dot">${e&&!e.skipped?leafIcon(true):past||e?DOT_MISS:DOT_OPEN}</span><div class="tl-head"><b>${esc(it.s.n)}</b><time>${esc(e?e.time:it.s.t)}</time></div>${e?noteCard(e):later?'':`<div class="btnrow"><button class="tl-cta" data-slot="${it.i}">${past?'Logga i efterhand':'Logga '+esc(it.s.n.toLowerCase())}</button>${past?`<button class="tl-cta skipb" data-skip="${it.i}">Blev inte av</button>`:''}</div>`}</div>`;
+    }else tl+=`<div class="tl-item"><span class="tl-dot">${DOT_EXTRA}</span><div class="tl-head"><b>${esc(it.e.outside?'Utanför planen':it.e.label||KINDS[it.e.kind])}</b><time>${esc(it.e.time)}</time></div>${noteCard(it.e)}</div>`;
   });
   if(!nowPlaced)tl+=nowEl;
   const jn=S.journal.filter(n=>n.date===day);
@@ -955,7 +977,28 @@ function plusSheet(){
   const {slots}=planStatus(today()),nowM=toMin(nowHM()),nx=slots.find(x=>!x.done&&toMin(x.t)>=nowM-60);
   const o=(act,ic,cls,t,sub)=>`<button class="opt" data-act="${act}"><span class="oic ${cls}">${ICONS[ic]}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
   openSheet(`<header><h2>Vad vill du logga?</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
-  <div class="opts">${o('plusMeal','leaf','t1','Måltid',nx?`${esc(nx.n)} ${esc(nx.t)}`:'Något du ätit')}${o('plusDrink','drop','t3','Dryck',`${drinksOn(today())} glas idag`)}${o('plusMood','face','t4','Känsla','Hur det känns just nu')}${o('plusWrite','pen','t2','Skriv fritt','Bara du ser det')}</div>`);
+  <div class="opts">${o('plusMeal','leaf','t1','Måltid',nx?`${esc(nx.n)} ${esc(nx.t)}`:'Något du ätit')}${o('plusOutside','leaf','t1','Utanför planen','Ätande utöver dina måltider')}${o('plusDrink','drop','t3','Dryck',`${drinksOn(today())} glas idag`)}${o('plusMood','face','t4','Känsla','Hur det känns just nu')}${o('plusWrite','pen','t2','Skriv fritt','Bara du ser det')}</div>`);
+}
+function skipSheet(i,ex){
+  const s=S.plan[i]||{n:ex?ex.label:'Måltid',t:ex?ex.time:nowHM()};
+  const d=ex?{...ex,beh:[...(ex.beh||[])]}:{id:uid(),date:day,time:s.t,label:s.n,kind:'maltid',slot:i,skipped:true,what:'Blev inte av',place:'',company:'',unplanned:false,beh:[],before:null,after:null,note:'',good:[],goodText:'',kcal:null};
+  openSheet(`<header><h2>${esc(s.n)} blev inte av</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+   <p class="bigq">Vad hände?</p>
+   <div class="field"><label for="k-note">Tankar och känslor <span class="req">(behövs för att spara)</span></label>
+    <div class="seg quick" data-kst>${['Jag var inte hungrig','Det blev stressigt','Ätstörningsrösten sa ','Det som hände var '].map(v=>`<button type="button" data-v="${esc(v)}">${esc(v.trim())}${/ $/.test(v)?'…':''}</button>`).join('')}</div>
+    <textarea id="k-note" placeholder="Med egna ord">${esc(d.note)}</textarea></div>
+   <div class="field"><span class="lbl">Gjorde du något i stället? (valfritt)</span><div class="seg b" data-kb>${BEH.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${d.beh.includes(k)}">${k} · ${l}</button>`).join('')}</div></div>
+   <button class="primary" id="k-save" ${d.note.trim()?'':'disabled'}>Spara</button>
+   ${ex?'<button type="button" class="link-btn" id="k-del" style="color:var(--warm);display:block;margin:6px auto 0">Ta bort</button>':''}`,sh=>{
+    const ta=$('#k-note'),sv=$('#k-save');
+    ta.addEventListener('input',()=>{d.note=ta.value;sv.disabled=!d.note.trim()});
+    sh.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+      if(b.closest('[data-kst]')){ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'')+'\n':'')+b.dataset.v;d.note=ta.value;sv.disabled=!d.note.trim();ta.focus();return}
+      if(b.closest('[data-kb]')){const v=b.dataset.v;d.beh=d.beh.includes(v)?d.beh.filter(x=>x!==v):[...d.beh,v];b.setAttribute('aria-pressed',d.beh.includes(v));return}
+      if(b.id==='k-del'){if(b.dataset.sure){S.entries=S.entries.filter(x=>x.id!==d.id);save();closeSheet();render()}else{b.dataset.sure='1';b.textContent='Tryck igen för att ta bort'}return}
+      if(b.id==='k-save'){if(!d.note.trim())return;d.note=d.note.trim();d.example=false;d.beh.sort((a,b)=>'KLMV'.indexOf(a)-'KLMV'.indexOf(b));
+        const j=S.entries.findIndex(x=>x.id===d.id);if(j>=0)S.entries[j]=d;else S.entries.push(d);save();closeSheet();render();toast(ex?'Ändringen är sparad.':'Tack för att du skrev ner det. Nästa måltid är en ny chans.')}});
+  });
 }
 function moodSheet(){openSheet(`<header><h2>Hur känns det?</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
   <div class="moods big">${MOODS.map(([m])=>`<button data-mood="${m}" aria-pressed="${S.moods[today()]===m}">${m}</button>`).join('')}</div>`)}
@@ -1211,10 +1254,10 @@ function entrySheet(e,preset){
         ${isNew&&openLadder.length?`<div class="field"><span class="lbl">Var det ett steg på din utmaningsstege?</span><div class="seg" data-ladder>${openLadder.map(l=>`<button type="button" data-v="${l.id}" aria-pressed="${ladderPick===l.id}">${esc(l.food)}</button>`).join('')}</div></div>`:''}`;
       if(step===4) body=`<p class="bigq">Vad tänkte och kände du?</p>
         <div class="field"><label for="f-note">Tankar och känslor${needNote()?' <span class="req">(behövs för att spara)</span>':''}</label>
-          <div class="seg quick" data-starter>${STARTERS.map(s=>`<button type="button" data-v="${esc(s)}">${esc(s.trim())}…</button>`).join('')}</div>
+          <div class="seg quick" data-starter><button type="button" class="okq" data-ok aria-pressed="${d.note.trim()===OKNOTE}">Det gick bra</button>${STARTERS.map(s=>`<button type="button" data-v="${esc(s)}">${esc(s.trim())}…</button>`).join('')}</div>
           <textarea id="f-note" placeholder="Vad hände innan? Vad tänkte du? Vad hjälpte?" ${needNote()?'aria-required="true"':''}>${esc(d.note)}</textarea>
           ${needNote()?'':'<span class="hint">Valfritt för dryck.</span>'}</div>
-        <div class="field"><button type="button" class="toggle star" id="f-star" aria-pressed="${d.unplanned}">* Oplanerat, eller kändes som för mycket</button></div>
+        <div class="field"><div class="btnrow"><button type="button" class="toggle" id="f-out" aria-pressed="${!!d.outside}">Utanför planen</button><button type="button" class="toggle star" id="f-star" aria-pressed="${d.unplanned}">* Hetsätning eller kändes som för mycket</button></div></div>
         <details class="more" ${d.beh.length?'open':''}><summary>Ätstörningsbeteenden (valfritt)</summary>
           <div class="field"><div class="seg b" data-multi>${BEH.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${d.beh.includes(k)}">${k} · ${l}</button>`).join('')}</div></div></details>
         `;
@@ -1222,7 +1265,7 @@ function entrySheet(e,preset){
       wz.innerHTML=`<header>${dots}<button class="x" data-act="close" aria-label="Stäng">×</button></header>${body}
         <div class="wz-nav">${step>0?'<button type="button" class="ghost" data-nav="-1">Tillbaka</button>':''}
         <button type="button" class="primary" data-nav="${last?'save':'1'}" ${can?'':'disabled'}>${last?'Spara':'Nästa'}</button></div>
-        ${!last&&step>0?'<button type="button" class="link-btn skip" data-nav="note">Hoppa till tankar och känslor</button>':''}${isNew?'':'<button type="button" class="link-btn" data-del style="color:var(--warm);display:block;margin:14px auto 0">Ta bort måltiden</button>'}`;
+        ${!last?'<button type="button" class="link-btn skip" data-nav="note">Hoppa till tankar och känslor</button>':''}${isNew?'':'<button type="button" class="link-btn" data-del style="color:var(--warm);display:block;margin:14px auto 0">Ta bort måltiden</button>'}`;
     }
     function needNote(){return d.kind!=='dryck'}
     function sync(){const m={'f-time':'time','f-what':'what','f-place':'place','f-company':'company','f-note':'note','f-goodtext':'goodText'};for(const id in m){const el=$('#'+id);if(el)d[m[id]]=el.value}}
@@ -1250,18 +1293,21 @@ function entrySheet(e,preset){
       const sc=b.closest('[data-scale]');if(sc){const v=+b.dataset.v,k=sc.dataset.scale;d[k]=d[k]===v?null:v;draw();return}
       if(b.closest('[data-good]')){const v=b.dataset.v;d.good=d.good.includes(v)?d.good.filter(x=>x!==v):[...d.good,v];b.setAttribute('aria-pressed',d.good.includes(v));return}
       if(b.closest('[data-ladder]')){ladderPick=ladderPick===b.dataset.v?null:b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===ladderPick));return}
+      if(b.hasAttribute('data-ok')){const ta=$('#f-note');ta.value=ta.value.trim()===OKNOTE?'':(ta.value.trim()?ta.value.replace(/\s*$/,'')+'\n':'')+OKNOTE;d.note=ta.value;b.setAttribute('aria-pressed',d.note.trim()===OKNOTE);const sb=wz.querySelector('[data-nav="save"]');if(sb)sb.disabled=!d.what.trim()||(needNote()&&!d.note.trim());return}
       if(b.closest('[data-starter]')){const ta=$('#f-note');ta.value=(ta.value?ta.value.replace(/\s*$/,'')+'\n':'')+b.dataset.v;d.note=ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const sb=wz.querySelector('[data-nav="save"]');if(sb)sb.disabled=!d.what.trim();return}
       if(b.closest('[data-multi]')){const v=b.dataset.v;d.beh=d.beh.includes(v)?d.beh.filter(x=>x!==v):[...d.beh,v];b.setAttribute('aria-pressed',d.beh.includes(v));return}
       if(b.id==='f-star'){d.unplanned=!d.unplanned;b.setAttribute('aria-pressed',d.unplanned);return}
+      if(b.id==='f-out'){d.outside=!d.outside;b.setAttribute('aria-pressed',d.outside);return}
       if(b.hasAttribute('data-del')){if(b.dataset.sure){S.entries=S.entries.filter(x=>x.id!==d.id);delPhoto(d.id);save();closeSheet();render();toast('Måltiden är borttagen.')}else{b.dataset.sure='1';b.textContent='Tryck igen för att ta bort'}return}
       const nav=b.dataset.nav;if(!nav)return;
       if(nav==='save'){commit();return}
-      if(nav==='note'){step=N-1;draw();sheet.scrollTop=0;return}
+      if(nav==='note'){if(!d.what.trim()){step=0;draw();const w=$('#f-what');w&&w.focus();toast('Skriv först vad du åt.');return}step=N-1;draw();sheet.scrollTop=0;return}
       step=Math.max(0,Math.min(N-1,step+ +nav));draw();sheet.scrollTop=0;
     });
     function commit(){
       if(!d.what.trim())return;
       if(needNote()&&!d.note.trim()){step=N-1;draw();sheet.scrollTop=0;toast('Skriv några ord om tankar och känslor, så kommer det med i loggen.');return}
+      if(d.note.trim()===OKNOTE&&(d.unplanned||d.beh.length)){step=N-1;draw();sheet.scrollTop=0;toast('Skriv några egna ord om vad som hände.');return}
       const whatChanged=!isNew&&base.what!==d.what.trim();
       d.what=d.what.trim();d.place=d.place.trim();d.company=d.company.trim();d.note=d.note.trim();d.goodText=d.goodText.trim();d.example=false;delete d.labelTouched;
       if(photoChanged){if(photoData){d.photo=setPhoto(d.id,photoData);if(!d.photo)toast('Fotot fick inte plats i webbläsarens minne, men loggen är sparad.')}else{d.photo=false;delPhoto(d.id)}}
@@ -1275,6 +1321,7 @@ function entrySheet(e,preset){
       celebrate(d,points()-pointsBefore,ladder);
     }
     draw();
+    if(d.photo&&!photoData)PH.load(d.id).then(u=>{if(u&&!photoChanged){photoData=u;if(step===0)draw()}});
   });
 }
 async function backgroundEstimate(id){
@@ -1342,7 +1389,7 @@ function pdfPreview(from,to,withEx){
   const show=[...days].reverse().find(has)||to;
   const rows=entriesOn(show).filter(e=>withEx||!e.example).slice(0,8);
   const W=[9,30,18,5,12,26];
-  const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+esc(e.what),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc(e.note)];
+  const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+(e.skipped?esc(e.label)+': hoppade över':(e.outside?'(utanför planen) ':'')+esc(e.what)),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc(e.note)];
   const body=rows.map(e=>`<tr>${cells(e).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+Array.from({length:Math.max(0,8-rows.length)},()=>`<tr>${W.map(()=>'<td></td>').join('')}</tr>`).join('');
   return `<div class="pdfprev" aria-hidden="true"><div class="pt">Självobservation</div>
     <div class="pd"><span>Dag och datum: ${esc(dayLabel(show))}</span><span>${esc(S.settings.name||'')}</span></div>
@@ -1401,7 +1448,7 @@ function buildPdf(from,to,opts){
     let y=34;const kv=(k,v)=>{doc.setFont('helvetica','bold');doc.text(k,X,y);doc.setFont('helvetica','normal');doc.text(String(v),X+48,y);y+=5.5};
     doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Måltider och dryck per dag',X,y);y+=6;doc.setFontSize(9.5);
     const cx=[X,X+38,X+78];['Datum','Ät-tillfällen','Dryck'].forEach((t,i)=>doc.text(t,cx[i],y));y+=1.5;doc.line(X,y,X+120,y);y+=4.5;doc.setFont('helvetica','normal');
-    for(let d=from;d<=to&&y<BOTTOM-30;d=addDays(d,1)){const all=entriesOn(d).filter(e=>opts.ex||!e.example);const l=all.filter(e=>e.kind!=='dryck');
+    for(let d=from;d<=to&&y<BOTTOM-30;d=addDays(d,1)){const all=entriesOn(d).filter(e=>opts.ex||!e.example);const l=all.filter(e=>e.kind!=='dryck'&&!e.skipped);
       [d,String(l.length),drinksOn(d)?drinksOn(d)+' glas':'-'].forEach((t,i)=>doc.text(t,cx[i],y));y+=5}
     y+=6;
     if(S.ladder.length&&y<BOTTOM-20){doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Utmaningsstege',X,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');
@@ -1427,7 +1474,7 @@ function buildPdf(from,to,opts){
       if(opts.feel){
         const gd=[e.good.join(', '),e.goodText].filter(Boolean).join('. ');if(gd)note=(note?note+' ':'')+'Gott: '+gd+'.';
         if(e.before!=null||e.after!=null){const f=[e.before!=null?'före '+e.before+'/5':'',e.after!=null?'efter '+e.after+'/5':''].filter(Boolean).join(', ');note=(note?note+' ':'')+'(Oro '+f+')'}}
-      const what=(e.label?e.label+': ':'')+e.what+(e.photo?' [foto]':'');
+      const what=e.skipped?(e.label||'Måltid')+': hoppade över måltiden':(e.outside?'Utanför planen: ':(e.label?e.label+': ':''))+e.what+(e.photo?' [foto]':'');
       const cells=[[e.time],doc.splitTextToSize(what,COLS[1][1]-5),doc.splitTextToSize([e.place,e.company].filter(Boolean).join(', '),COLS[2][1]-3),[e.unplanned?'*':''],[(e.beh||[]).join(' ')],doc.splitTextToSize(note,COLS[5][1]-3)];
       const h=Math.max(...cells.map(c=>c.length))*LH+3;
       if(y+h>BOTTOM){frame(BOTTOM);footer();doc.addPage();y=head(d,true);doc.setFontSize(9);doc.setFont('helvetica','normal')}
@@ -1495,7 +1542,8 @@ document.addEventListener('click',ev=>{
   const ob=t.closest('[data-ob]');if(ob){if(obStep===2)readPlan();if(obStep===3)QUAD.forEach(([k])=>{const n=$('#r-'+k),v=n&&n.value.trim();if(v){if(S.reasonsExample)S.reasons=EMPTY_R();S.reasonsExample=false;S.reasons[k].push(v);save()}});obStep=+ob.dataset.ob;render();toTop();return}
   const prm=t.closest('[data-prm]');if(prm){readPlan();S.plan.splice(+prm.dataset.prm,1);save();render();return}
   const sl=t.closest('[data-slot]');if(sl){const s=S.plan[+sl.dataset.slot];const past=day!==today()||toMin(s.t)<toMin(nowHM())-45;entrySheet(null,{label:MEALS.some(m=>m[0]===s.n)?s.n:guessMeal(s.t),time:past?s.t:nowHM()});return}
-  const ed=t.closest('[data-edit]');if(ed){entrySheet(S.entries.find(e=>e.id===ed.dataset.edit));return}
+  const ed=t.closest('[data-edit]');if(ed){const en=S.entries.find(e=>e.id===ed.dataset.edit);if(en&&en.skipped)skipSheet(en.slot,en);else entrySheet(en);return}
+  const sk=t.closest('[data-skip]');if(sk){skipSheet(+sk.dataset.skip);return}
   const re=t.closest('[data-redit]');if(re){const[k,i]=re.dataset.redit.split(':');const v=S.reasons[k].splice(+i,1)[0];save();render();const n=$('#r-'+k);if(n){n.value=v;n.focus();n.setSelectionRange(v.length,v.length)}return}
   const rd=t.closest('[data-rdel]');if(rd){const[k,i]=rd.dataset.rdel.split(':');S.reasons[k].splice(+i,1);save();render();return}
   const lf=t.closest('#l-fear button');if(lf){ladderFear=+lf.dataset.v;lf.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===lf));return}
@@ -1522,6 +1570,7 @@ document.addEventListener('click',ev=>{
   if(act==='weekNext'){day=addDays(day,7);if(day>today())day=today();render()}
   if(act==='plus')plusSheet();
   if(act==='plusMeal'){closeSheet();const {slots}=planStatus(today()),nowM=toMin(nowHM()),i=slots.findIndex(x=>!x.done&&toMin(x.t)>=nowM-60);day=today();entrySheet(null,i>=0?{label:MEALS.some(m=>m[0]===slots[i].n)?slots[i].n:guessMeal(slots[i].t),time:nowHM()}:undefined)}
+  if(act==='plusOutside'){closeSheet();day=today();entrySheet(null,{outside:true,time:nowHM(),label:guessMeal(nowHM())});return}
   if(act==='plusDrink'){const d=today(),n=drinksOn(d)+1;S.drinks[d]={n};save();closeSheet();render();toast(`Ett glas till. ${n} idag.`,2200)}
   if(act==='plusMood')moodSheet();
   if(act==='plusWrite'){closeSheet();backTo=null;view='skriv';render();toTop()}
@@ -1540,10 +1589,10 @@ document.addEventListener('click',ev=>{
   if(act==='savePlan'){const lines=$('#s-plan').value.split('\n').map(l=>l.trim()).filter(Boolean);
     const p=lines.map(l=>{const m=l.match(/^(.*?)\s*(\d{1,2})[:.](\d{2})$/);return m?{n:m[1]||'Måltid',t:pad(+m[2])+':'+m[3]}:null}).filter(Boolean);
     if(p.length){S.plan=p.sort((a,b)=>a.t.localeCompare(b.t));save();render();toast('Planen är sparad.')}else toast('Skriv ett tillfälle per rad med klockslag, t.ex. Lunch 12:00.')}
-  if(act==='backupSave'){const m=$('#bk-msg')||$('#mv-msg');saveFile(new Blob([JSON.stringify(dumpData())],{type:'application/json'}),'grostund-kopia-'+today()+'.json','Kopian').then(t=>{if(m)m.textContent=t}).catch(()=>{if(m)m.textContent='Det gick inte att spara kopian.'})}
-  if(act==='moveGo'){let d=dumpData(true),u=NEWURL+'#flytt='+b64(JSON.stringify(d));
-    if(u.length>1500000){d=dumpData(false);u=NEWURL+'#flytt='+b64(JSON.stringify(d));const m=$('#mv-msg');if(m)m.textContent='Fotona är för stora för att flytta så här. Spara en kopia som fil för att få med dem.'}
-    location.href=u}
+  if(act==='backupSave'){const m=$('#bk-msg')||$('#mv-msg');dumpData().then(dd=>saveFile(new Blob([JSON.stringify(dd)],{type:'application/json'}),'grostund-kopia-'+today()+'.json','Kopian')).then(t=>{if(m)m.textContent=t}).catch(()=>{if(m)m.textContent='Det gick inte att spara kopian.'})}
+  if(act==='moveGo'){(async()=>{let d=await dumpData(true),u=NEWURL+'#flytt='+b64(JSON.stringify(d));
+    if(u.length>1500000){d=await dumpData(false);u=NEWURL+'#flytt='+b64(JSON.stringify(d));const m=$('#mv-msg');if(m)m.textContent='Fotona är för stora för att flytta så här. Spara en kopia som fil för att få med dem.'}
+    location.href=u})()}
   if(act==='wipe'){if(a.dataset.sure){S.entries.forEach(e=>delPhoto(e.id));S=JSON.parse(JSON.stringify(DEFAULT));S.reasons=EMPTY_R();S.reasonsExample=false;S.settings.noticeHidden=true;S.settings.onboarded=true;save();closeSheet();render();toast('Allt är raderat.')}else{a.dataset.sure='1';a.textContent='Tryck igen för att radera allt'}}
 });
 document.addEventListener('submit',ev=>{
@@ -1552,7 +1601,7 @@ document.addEventListener('submit',ev=>{
   if(S.reasonsExample&&!S.settings.onboarded)S.reasons=EMPTY_R();S.reasonsExample=false;S.reasons[k].push(v);save();render();const n=$('#r-'+k);n&&n.focus()});
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('[data-tip]')&&d.open){const i=+d.dataset.tip;if(!S.tipsRead.includes(i)){S.tipsRead.push(i);save()}}},true);
 document.addEventListener('change',ev=>{if(ev.target.id!=='bk-file')return;const f=ev.target.files&&ev.target.files[0];if(!f)return;
-  f.text().then(t=>{const n=mergeData(JSON.parse(t));try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{const m=$('#bk-msg');if(m)m.textContent='Filen gick inte att läsa. Välj en kopia från Grostund.'})});
+  f.text().then(t=>mergeData(JSON.parse(t))).then(n=>{try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{const m=$('#bk-msg');if(m)m.textContent='Filen gick inte att läsa. Välj en kopia från Grostund.'})});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
 render();
 try{const sm=sessionStorage.getItem('grostund.moved');if(sm!=null){sessionStorage.removeItem('grostund.moved');MOVED=+sm}}catch(e){}
