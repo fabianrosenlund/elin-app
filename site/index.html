@@ -563,7 +563,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const BEH=[['H','Hetsätning / överätning'],['K','Kräkning'],['V','Vätskedrivande'],['L','Laxerande'],['T','Träning för att kompensera']];
+const BEH=[['K','Kräkning'],['L','Laxerande'],['M','Motion för att kompensera'],['V','Vätskedrivande']];
 const KINDS={maltid:'Måltid',mellanmal:'Mellanmål',dryck:'Dryck'};
 const MEALS=[['Frukost','maltid'],['Lunch','maltid'],['Middag','maltid'],['Mellanmål','mellanmal'],['Kvällsmål','mellanmal'],['Dryck','dryck']];
 const FEEL=['Lugn','Lite orolig','Orolig','Mycket orolig','Panik'];
@@ -608,8 +608,13 @@ for(const k in DEFAULT) if(S[k]===undefined) S[k]=JSON.parse(JSON.stringify(DEFA
 S.settings=Object.assign({noticeHidden:false,name:''},S.settings);
 /* Ingen vikt i appen: rensa sådant som sparats av äldre versioner */
 if('weights' in S||'goals' in S||'weightOn' in S.settings){delete S.weights;delete S.goals;delete S.settings.weightOn;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-S.entries.forEach(e=>{e.good=e.good||[];e.goodText=e.goodText||''});
+let codesMigrated=false;
+S.entries.forEach(e=>{e.good=e.good||[];e.goodText=e.goodText||'';
+  /* SCÄ-blankettens koder: H blir *, T blir M */
+  if((e.beh||[]).some(b=>b==='H'||b==='T'))codesMigrated=true;
+  if((e.beh||[]).includes('H'))e.unplanned=true;e.beh=[...new Set((e.beh||[]).filter(b=>b!=='H').map(b=>b==='T'?'M':b))].sort((a,b)=>'KLMV'.indexOf(a)-'KLMV'.indexOf(b))});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}};
+if(codesMigrated)save();
 const getPhoto=id=>{try{return localStorage.getItem(PKEY+id)}catch(e){return null}};
 const setPhoto=(id,url)=>{try{localStorage.setItem(PKEY+id,url);return true}catch(e){return false}};
 const delPhoto=id=>{try{localStorage.removeItem(PKEY+id)}catch(e){}};
@@ -1357,9 +1362,9 @@ function pdfPreview(from,to,withEx){
   const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+esc(e.what),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc(e.note)];
   const body=rows.map(e=>`<tr>${cells(e).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+Array.from({length:Math.max(0,8-rows.length)},()=>`<tr>${W.map(()=>'<td></td>').join('')}</tr>`).join('');
   return `<div class="pdfprev" aria-hidden="true"><div class="pt">Självobservation</div>
-    <div class="pd"><span>Datum och veckodag: ${esc(dayLabel(show))}</span><span>${esc(S.settings.name||'')}</span></div>
+    <div class="pd"><span>Dag och datum: ${esc(dayLabel(show))}</span><span>${esc(S.settings.name||'')}</span></div>
     <table><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
-    <tr><th>Kl</th><th>Måltid</th><th>Plats</th><th>*</th><th>K/V/L/T/H</th><th>Kommentarer, tankar, känslor</th></tr>${body}</table>
+    <tr><th>Kl</th><th>Konsumerad mat och dryck</th><th>Plats</th><th>*</th><th>K/L/M/V</th><th>Sammanhang och kommentarer</th></tr>${body}</table>
     <div class="pf"><span>Skapad i Grostund</span><span>Sida ${days.indexOf(show)+1} av ${days.length}</span></div></div>
     <p class="pdfcap">Så ser en sida ut. Du får en sida per dag, ${days.length} ${days.length===1?'sida':'sidor'} totalt.</p>`;
 }
@@ -1398,12 +1403,12 @@ function buildPdf(from,to,opts){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   const days=[];for(let d=from;d<=to;d=addDays(d,1)){const l=entriesOn(d).filter(e=>opts.ex||!e.example);if(l.length)days.push([d,l])}
   if(!days.length)return{days:0};
-  const X=15,COLS=[['Kl',13],['Måltid',46],['Plats',28],['*',8],['K/V/L/T/H',19],['Kommentarer, tankar, känslor, sammanhang\nÄtstörda/matkontrollerande beteenden\noch strategier',66]];
+  const X=15,COLS=[['Kl',13],['Konsumerad\nmat och dryck',46],['Plats',28],['*',8],['K/L/M/V',19],['Sammanhang och kommentarer',66]];
   const W=COLS.reduce((s,c)=>s+c[1],0), TOP=30, HEAD=16, BOTTOM=268, LH=3.9;
   let page=0, first=true;
   const newPage=()=>{if(!first)doc.addPage();first=false};
   function footer(legend=true){doc.setFont('helvetica','normal');doc.setTextColor(20);
-    if(legend){doc.setFontSize(9.5);doc.text('(H) Hetsätning/överätning (K) Kräkning (V) Vätskedrivande (L) Laxerande (T) Träning',X,BOTTOM+7)}
+    if(legend){doc.setFontSize(9.5);doc.text('* = Hetsätning/överätning   K = Kräkning   L = Laxerande   M = Motion   V = Vätskedrivande',X,BOTTOM+7)}
     doc.setFontSize(7.5);doc.setTextColor(110);
     doc.text('Skapad i Grostund, ett självhjälpsverktyg som inte är vård. Upplägg enligt självobservation i KBT-E (Fairburn, 2008).',X,BOTTOM+13);
     doc.text('Sida '+(++page),X+W,BOTTOM+13,{align:'right'});doc.setTextColor(20)}
@@ -1422,8 +1427,9 @@ function buildPdf(from,to,opts){
   }
   function head(d,cont){
     doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Självobservation',105,16,{align:'center'});
-    doc.setFontSize(10.5);doc.text('Datum och veckodag: ',X,TOP-3);
-    doc.setFont('helvetica','normal');const dl=dayLabel(d);doc.text(dl.charAt(0).toUpperCase()+dl.slice(1)+'  ('+d+')'+(cont?'  forts.':''),X+39,TOP-3);
+    doc.setFontSize(10.5);const wd=new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'long'});
+    doc.text('Dag:',X,TOP-3);doc.text('Datum:',X+48,TOP-3);doc.setFont('helvetica','normal');
+    doc.text(wd.charAt(0).toUpperCase()+wd.slice(1),X+9,TOP-3);doc.text(d+(cont?'  forts.':''),X+63,TOP-3);
     const dn=drinksOn(d);doc.setFontSize(9.5);doc.text((dn?'Dryck: '+dn+' glas':'')+(S.settings.name?(dn?'   ':'')+'Namn: '+S.settings.name:''),X+W,TOP-3,{align:'right'});
     doc.setLineWidth(.35);doc.setDrawColor(30);doc.rect(X,TOP,W,HEAD);
     let x=X;doc.setFontSize(8.5);COLS.forEach(([t,w])=>{const lines=t.split('\n');lines.forEach((ln,i)=>doc.text(ln,x+w/2,TOP+(HEAD-lines.length*3.4)/2+3+i*3.4,{align:'center'}));x+=w});
