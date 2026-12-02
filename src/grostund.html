@@ -1169,7 +1169,6 @@ const STAGES=['Ett frö','En grodd','En liten planta','Den växer','Den knoppas'
 const FEARW=['Lite svårt','Ganska svårt','Svårt','Mycket svårt','Allra svårast'];
 const LFEEL=['Lättare än jag trodde','Som jag trodde','Svårare än jag trodde'];
 const ladSorted=()=>S.ladder.slice().sort((a,b)=>a.fear-b.fear||(a.added||0)-(b.added||0));
-const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const triesTxt=n=>n?`testat ${n} ${n===1?'gång':'gånger'}`:'inte testat än';
 function vStege(){
   const L=ladSorted(),next=L.find(l=>!l.done),done=L.filter(l=>l.done).length;
