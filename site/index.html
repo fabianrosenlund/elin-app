@@ -666,6 +666,28 @@ nav.tabs > .plusbtn{pointer-events:auto;flex:none;width:64px;height:64px;margin:
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs .in{border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}:root:not([data-theme="light"]) nav.tabs .lens{background:rgba(255,255,255,.1)}:root:not([data-theme="light"]) nav.tabs .in.drag .lens{background:rgba(255,255,255,.14)}}
 :root[data-theme="dark"] nav.tabs .in{border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}:root[data-theme="dark"] nav.tabs .lens{background:rgba(255,255,255,.1)}:root[data-theme="dark"] nav.tabs .in.drag .lens{background:rgba(255,255,255,.14)}
 @media (prefers-reduced-motion: reduce){nav.tabs .lens,nav.tabs .in.drag .lens,nav.tabs .in button svg{transition:none}}
+/* Svår mat, steg för steg */
+.lnext{display:flex;flex-direction:column;gap:4px;align-items:flex-start;border-radius:24px;padding:20px;background:var(--soft)}
+.lnext small{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lnext b{font-size:1.5rem;line-height:1.15;overflow-wrap:anywhere}
+.lnext .go{margin-top:10px;background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-btn,14px);padding:12px 22px;font-weight:700;font-size:1rem}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;position:relative}
+.lsteps li{position:relative}
+.lsteps li:not(:last-child)::after{content:"";position:absolute;left:31px;top:46px;bottom:-10px;width:2px;background:var(--line)}
+.lsteps li.ok:not(:last-child)::after{background:var(--accent)}
+.lsteps button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:10px 4px 10px 14px;border-radius:16px;color:var(--ink)}
+.lsteps button:active{background:var(--sunk)}
+.lsteps .n{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;background:var(--surface);border:2px solid var(--line);color:var(--muted);position:relative;z-index:1}
+.lsteps .ok .n{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.lsteps .cur .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lsteps .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.lsteps .t b{font-size:1.02rem;overflow-wrap:anywhere}.lsteps .t small{color:var(--muted);font-size:.82rem}
+.lsteps .chev{color:var(--muted);font-size:1.3rem}
+.lsteps li.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.ladd{width:100%;margin-top:4px}
+.llog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.llog li{display:flex;flex-direction:column;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.ghost.danger{color:#A2463B}
 /* Sektionsrubriker */
 .sec{font-size:1.05rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:14px 0 -6px}
 /* Toast med åtgärd */
@@ -984,7 +1006,7 @@ function face(level){
   return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="${fill}" stroke="currentColor" stroke-width="1.4"/>${eyes}<path d="M11 24 Q18 ${24+k} 25 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 }
 const TABS=[['idag','Idag'],['dagbok','Dagbok'],['plus',''],['ovn','Övningar'],['jag','Jag']];
-const PARENT={om:'jag',skriv:'dagbok',andas:'ovn',jord:'ovn',tips:'ovn',vag:'ovn',stod:'idag',vaxa:'jag',kurvor:'jag',skal:'jag',minnen:'jag'};
+const PARENT={om:'jag',skriv:'dagbok',andas:'ovn',jord:'ovn',tips:'ovn',vag:'ovn',stod:'idag',vaxa:'jag',stege:'ovn',kurvor:'jag',skal:'jag',minnen:'jag'};
 const BACKLBL={idag:'Idag',dagbok:'Dagbok',ovn:'Övningar',stod:'Hjälp nu',jag:'Jag'};
 let backTo=null, obStep=0;
 const QUOTES=['Varje måltid är ett steg, oavsett hur den gick.','Du behöver inte känna dig redo för att äta. Det räcker att du gör det.','Regelbundet slår perfekt.','Mat är energi, värme och gemenskap.','Små steg räknas också.','Ångest stiger och sjunker. Den går över.','Din kropp förtjänar att få äta sig mätt.'];
@@ -1007,7 +1029,7 @@ function render(){
   if(hasEx) h+=`<div class="example-bar"><span>Du tittar på <strong>exempel</strong>.</span><button class="link-btn" data-act="clearEx">Ta bort</button></div>`;
   if(!storageOk) h+=`<div class="example-bar">Webbläsaren tillåter inte att Grostund sparar allt. Det du skriver kan försvinna när du stänger sidan.</div>`;
   if(PARENT[view]){const b=backTo||PARENT[view];h+=`<button class="back" data-tab="${b}">‹ ${BACKLBL[b]||'Tillbaka'}</button>`}
-  h+=({idag:vIdag,dagbok:vDagbok,ovn:vOvn,vag:vVag,stod:vStod,jag:vJag,skriv:vSkriv,andas:vAndas,jord:vJord,minnen:vMinnen,vaxa:vFramsteg,kurvor:vKurvor,skal:vSkal,tips:vTips,om:vOm}[view])();
+  h+=({idag:vIdag,dagbok:vDagbok,ovn:vOvn,vag:vVag,stod:vStod,jag:vJag,skriv:vSkriv,andas:vAndas,jord:vJord,minnen:vMinnen,vaxa:vFramsteg,stege:vStege,kurvor:vKurvor,skal:vSkal,tips:vTips,om:vOm}[view])();
   $('#app').innerHTML=h;
   if(view==='andas')startBreath();else stopBreath();if(view==='jord')startJord();
 }
@@ -1160,19 +1182,65 @@ function plantSvg(p){
   return {svg:svg+'</svg>',stage};
 }
 const STAGES=['Ett frö','En grodd','En liten planta','Den växer','Den knoppas','Den blommar'];
+/* ---------- Svår mat, steg för steg ---------- */
+const FEARW=['Lite svårt','Ganska svårt','Svårt','Mycket svårt','Allra svårast'];
+const LFEEL=['Lättare än jag trodde','Som jag trodde','Svårare än jag trodde'];
+const ladSorted=()=>S.ladder.slice().sort((a,b)=>a.fear-b.fear||(a.added||0)-(b.added||0));
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const triesTxt=n=>n?`testat ${n} ${n===1?'gång':'gånger'}`:'inte testat än';
+function vStege(){
+  const L=ladSorted(),next=L.find(l=>!l.done),done=L.filter(l=>l.done).length;
+  let h=`<h2>Svår mat, steg för steg</h2>${tip('stege2','Börja med det som känns minst svårt. Testa samma sak tills det känns okej.')}`;
+  if(!L.length) return h+`<div class="emptyst"><svg viewBox="0 0 120 120" aria-hidden="true">${ART.vaxa}</svg><b>Ingen mat på stegen än</b><span class="small">Skriv upp mat som känns svår att äta.</span><button class="primary" data-act="ladAdd">Lägg till mat</button></div>`;
+  h+=next?`<div class="lnext"><small>Nästa steg</small><b>${esc(next.food)}</b><span class="muted">${FEARW[next.fear-1]} · ${triesTxt(next.tries)}</span><button class="go" data-ltest="${next.id}">Jag har testat</button></div>`
+    :`<div class="lnext ok"><small>Hela stegen</small><b>Allt känns okej nu</b><span class="muted">Lägg till nästa utmaning när du vill.</span></div>`;
+  h+=`<div class="sec"><span>Din stege</span><span class="small muted">${done} av ${L.length} känns okej</span></div>
+  <ol class="lsteps">${L.map((l,i)=>`<li class="${l.done?'ok':l===next?'cur':''}"><button data-lopen="${l.id}"><span class="n">${l.done?'✓':i+1}</span><span class="t"><b>${esc(l.food)}</b><small>${FEARW[l.fear-1]} · ${triesTxt(l.tries)}${l.example?' · exempel':''}</small></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ol>
+  <button class="ghost ladd" data-act="ladAdd">+ Lägg till mat</button>`;
+  return h;
+}
+const fearSeg=v=>`<div class="seg" id="lf">${FEARW.map((w,i)=>`<button type="button" data-v="${i+1}" aria-pressed="${i+1===v}">${w}</button>`).join('')}</div>`;
+function ladAddSheet(){let fear=2;
+  openSheet(`<header><h2>Lägg till mat</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+   <div class="field"><label for="la-food">Vilken mat?</label><input type="text" id="la-food" placeholder="T.ex. kanelbulle, pizza, äta ute" autocomplete="off"></div>
+   <div class="field"><span class="lbl">Hur svårt känns det?</span>${fearSeg(fear)}</div>
+   <button class="primary" id="la-save" disabled>Lägg till</button>`,sh=>{
+    const f=sh.querySelector('#la-food'),sv=sh.querySelector('#la-save');setTimeout(()=>f.focus(),250);
+    f.oninput=()=>sv.disabled=!f.value.trim();
+    sh.querySelector('#lf').onclick=e=>{const b=e.target.closest('button');if(!b)return;fear=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+    sv.onclick=()=>{const v=f.value.trim();if(!v)return;S.ladder.push({id:uid(),food:v,fear,tries:0,done:false,log:[],added:Date.now()});save();closeSheet();render();toast('Tillagd på stegen.')}})}
+function ladTestSheet(id){const l=S.ladder.find(x=>x.id===id);if(!l)return;let feel=null;
+  openSheet(`<header><h2>${esc(l.food)}</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+   <p class="bigq">Hur gick det?</p>
+   <div class="seg" id="lt-feel">${LFEEL.map((w,i)=>`<button type="button" data-v="${i}">${w}</button>`).join('')}</div>
+   <div class="field"><label for="lt-note">Med egna ord <span class="muted small">(valfritt)</span></label><textarea id="lt-note" placeholder="Vad var svårt, vad hjälpte?"></textarea></div>
+   <button class="toggle" type="button" id="lt-ok" aria-pressed="false">Det känns okej nu</button>
+   <button class="primary" id="lt-save">Spara</button>`,sh=>{
+    sh.querySelector('#lt-feel').onclick=e=>{const b=e.target.closest('button');if(!b)return;feel=feel===+b.dataset.v?null:+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===feel))};
+    const ok=sh.querySelector('#lt-ok');ok.onclick=()=>ok.setAttribute('aria-pressed',ok.getAttribute('aria-pressed')!=='true');
+    sh.querySelector('#lt-save').onclick=()=>{l.tries++;l.example=false;(l.log=l.log||[]).push({date:today(),time:nowHM(),feel,note:sh.querySelector('#lt-note').value.trim()});
+      const nowOk=ok.getAttribute('aria-pressed')==='true';if(nowOk)l.done=true;save();closeSheet();render();
+      const r=$(`[data-lopen="${l.id}"]`);r&&r.parentNode.classList.add('pop');
+      toast(nowOk?`${l.food} känns okej nu.`:`Sparat. ${cap(triesTxt(l.tries))}.`)}})}
+function ladOpenSheet(id){const l=S.ladder.find(x=>x.id===id);if(!l)return;const log=(l.log||[]).slice(-5).reverse();
+  openSheet(`<header><h2>${esc(l.food)}</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+   <div class="field"><span class="lbl">Hur svårt känns det?</span>${fearSeg(l.fear)}</div>
+   ${log.length?`<div class="field"><span class="lbl">Senaste gångerna</span><ul class="llog">${log.map(g=>`<li><b>${esc(shortDate(g.date))}</b> ${g.feel!=null?esc(LFEEL[g.feel]):''}${g.note?`<span class="small muted">${esc(g.note)}</span>`:''}</li>`).join('')}</ul></div>`:`<p class="small muted">${cap(triesTxt(l.tries))}.</p>`}
+   ${l.done?'':`<button class="primary" id="lo-test">Jag har testat</button>`}
+   <button class="ghost" id="lo-ok">${l.done?'Det känns svårt igen':'Det känns okej nu'}</button>
+   <button class="ghost danger" id="lo-del">Ta bort från stegen</button>`,sh=>{
+    sh.querySelector('#lf').onclick=e=>{const b=e.target.closest('button');if(!b)return;l.fear=+b.dataset.v;l.example=false;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+    const t=sh.querySelector('#lo-test');t&&(t.onclick=()=>ladTestSheet(l.id));
+    sh.querySelector('#lo-ok').onclick=()=>{l.done=!l.done;save();closeSheet();render();toast(l.done?`${l.food} känns okej nu.`:'Tillbaka på stegen.')};
+    const d=sh.querySelector('#lo-del');d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure='1';d.textContent='Tryck igen för att ta bort';return}
+      const idx=S.ladder.indexOf(l);S.ladder.splice(idx,1);save();closeSheet();render();toast('Borttagen.',4000,{label:'Ångra',fn:()=>{S.ladder.splice(idx,0,l);save();render()}})}})}
+
 function vFramsteg(){
   const p=points(),{svg,stage}=plantSvg(p),B=badges();
   const L=S.ladder.slice().sort((a,b)=>a.fear-b.fear);
   return `<h2>Växa</h2>${tip('vaxa','Plantan växer när du tar hand om dig. Den vissnar aldrig.')}
   <div class="garden">${svg}<p><strong>${STAGES[stage]}</strong> <span class="small muted">· ${p} blad</span></p></div>
-  <div class="section-h"><h3>Utmaningsstege</h3><span class="small muted">lättast längst ner</span></div>
-  ${tip('stege','Skriv upp mat som känns svår. Börja nerifrån, i din takt.')}
-  <div class="ladder">${L.map(l=>`<div class="rung ${l.done?'ok':''}" id="rung-${l.id}"><div class="top"><b>${esc(l.food)}</b><span class="fear">${'●'.repeat(l.fear)}${'○'.repeat(5-l.fear)} svårt</span></div>
-    <div class="section-h"><span class="dots" aria-label="Testat ${l.tries} gånger">${l.tries?Array.from({length:Math.min(l.tries,12)},()=>'<i></i>').join(''):'<span class="small muted">Inte testat än</span>'}${l.example?' <span class="chip ex">exempel</span>':''}</span>
-    <span class="acts">${l.done?'<span class="small" style="color:var(--accent);font-weight:700">Känns okej nu</span>':`<button class="ghost" data-ltry="${l.id}">Jag testade!</button>${l.tries?`<button class="ghost" data-ldone="${l.id}">Känns okej nu</button>`:''}`}<button class="ghost" data-ldel="${l.id}" aria-label="Ta bort ${esc(l.food)}">×</button></span></div></div>`).join('')||'<p class="empty" style="position:relative;z-index:1;background:var(--surface);border-radius:12px">Stegen är tom. Lägg till din första mat nedan.</p>'}</div>
-  <form class="card" id="ladd"><div class="field"><label for="l-food">Ny mat på stegen</label><input type="text" id="l-food" placeholder="T.ex. kanelbulle, pizza, äta ute"></div>
-    <div class="field"><span class="lbl">Hur svårt känns det?</span><div class="seg" id="l-fear">${[1,2,3,4,5].map(n=>`<button type="button" data-v="${n}" aria-pressed="${n===ladderFear}">${['Lite','Ganska','Svårt','Mycket','Allra svårast'][n-1]}</button>`).join('')}</div></div>
-    <button class="primary" type="submit">Lägg till på stegen</button></form>
+  <div class="menu"><button data-go="stege"><span class="ic">${ICONS.vaxa||''}</span><span class="t">Svår mat, steg för steg</span><span class="chev" aria-hidden="true">›</span></button></div>
   <h3>Milstolpar</h3><div class="badges">${B.map(b=>`<div class="badge ${b[2]?'':'locked'}"><span class="ic">${b[2]?'✓':'○'}</span><b>${b[0]}</b><span class="small muted">${b[1]}</span></div>`).join('')}</div>`;
 }
 /* Minnen: bara måltider där personen själv markerat något gott, och inga som blev tunga */
@@ -1211,7 +1279,7 @@ function pathCard(k){const P=PATHS[k],st=(S.paths||{})[k],n=st?st.done.length:0;
 const TOOLS={andas:['Andas','t1','2 min'],jord:['Jordning 5-4-3-2-1','t3','3 min'],tips:['När maten känns svår','t2','Tips'],vaxa:['Svår mat, steg för steg','t4','Stege'],skal:['Skäl till förändring','t1','Arbetsblad'],minnen:['Minnen','t2','Det goda']};
 const ph=k=>`<img class="ph" src="img/${k}.webp" alt="" decoding="async">`;
 ['andas','jord','tips','vaxa','skal','minnen','ute','andra','efter'].forEach(k=>{const i=new Image();i.decoding='async';i.src=`img/${k}.webp`});
-const toolCard=k=>{const[n,t,tag]=TOOLS[k];return `<button class="pc ${t}" data-go="${k}"><span class="pill">${tag}</span><b>${n}</b>${ph(k)}</button>`};
+const toolCard=k=>{const[n,t,tag]=TOOLS[k];return `<button class="pc ${t}" data-go="${k==='vaxa'?'stege':k}"><span class="pill">${tag}</span><b>${n}</b>${ph(k)}</button>`};
 const secH=(t,more)=>`<div class="sec"><span>${t}</span>${more?`<button data-tab="${more}">Se alla</button>`:''}</div>`;
 function vOvn(){
   const a=S.activePath&&PATHS[S.activePath]?S.activePath:null;
@@ -1839,6 +1907,9 @@ document.addEventListener('click',ev=>{
   const re=t.closest('[data-redit]');if(re){const[k,i]=re.dataset.redit.split(':');const v=S.reasons[k].splice(+i,1)[0];save();render();const n=$('#r-'+k);if(n){n.value=v;n.focus();n.setSelectionRange(v.length,v.length)}return}
   const rd=t.closest('[data-rdel]');if(rd){const[k,i]=rd.dataset.rdel.split(':');S.reasons[k].splice(+i,1);save();render();return}
   const lf=t.closest('#l-fear button');if(lf){ladderFear=+lf.dataset.v;lf.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===lf));return}
+  const lts=t.closest('[data-ltest]');if(lts){ladTestSheet(lts.dataset.ltest);return}
+  const lop=t.closest('[data-lopen]');if(lop){ladOpenSheet(lop.dataset.lopen);return}
+  if(t.closest('[data-act="ladAdd"]')){ladAddSheet();return}
   const lt=t.closest('[data-ltry]');if(lt){const l=S.ladder.find(x=>x.id===lt.dataset.ltry);l.tries++;l.example=false;save();render();const r=$('#rung-'+l.id);r&&r.classList.add('pop');
     toast(`Sparat. ${l.tries} ${l.tries===1?'gång':'gånger'}.`);return}
   const ld=t.closest('[data-ldone]');if(ld){const l=S.ladder.find(x=>x.id===ld.dataset.ldone);l.done=true;save();render();toast('Markerad som klar.');return}
