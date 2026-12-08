@@ -226,7 +226,7 @@ body.vard #app{max-width:none;padding:0;gap:0}body.vard #scroller{padding:0!impo
 .vweek thead button{all:unset;cursor:pointer;padding:2px 8px;border-radius:8px}.vweek thead th.cur button{background:var(--ink);color:var(--bg)}
 .vc{display:block;height:20px;border-radius:6px;background:transparent;border:1.5px dashed var(--line)}.vc.ok{background:var(--soft);border-color:transparent}.vc.out{background:color-mix(in srgb,var(--warm) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--warm) 45%,transparent)}.vc.skip{border-color:color-mix(in srgb,var(--warm) 55%,transparent)}
 .vleg{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin:10px 0 0}.vleg span{display:flex;align-items:center;gap:6px}.vleg .vc{width:14px;height:14px;border-radius:4px}
-.vstart{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.vbig{display:flex;flex-direction:column;gap:8px;cursor:pointer;min-height:130px}.vbig b{font-size:1.1rem}.vbig:hover{outline:2px solid var(--soft)}
+.vstart{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.vbig{display:flex;flex-direction:column;gap:8px;cursor:pointer;min-height:0;padding:22px}.vbig b{font-size:1.1rem}.vbig:hover{outline:2px solid var(--soft)}
 .vquad{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vquad .change{background:var(--soft)}.vquad ul{margin:0;padding-left:18px;line-height:1.6}
 body.vard .blad{max-width:1100px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vside{background:#16211A}}:root[data-theme=dark] .vside{background:#16211A}
@@ -2181,7 +2181,7 @@ const vName=(f,i)=>f.name||'Patient '+(i+1);
 function vSorted(){return VFILES.map((f,i)=>({f,i,st:fileStats(f)})).sort((a,b)=>VSORT==='namn'?vName(a.f,a.i).localeCompare(vName(b.f,b.i),'sv'):VSORT==='senast'?(b.f.created||'').localeCompare(a.f.created||''):(b.st.recent-a.st.recent)||(b.st.out-a.st.out)||((a.st.pct??101)-(b.st.pct??101)))}
 function vPatients(){const L=vSorted(),n=L.filter(x=>x.st.recent).length;
   const sorts=[['upp','Behöver uppmärksamhet'],['senast','Senast delad'],['namn','Namn']];
-  return `<header class="vhead"><div><h1>Patienter</h1><p class="mut">${L.length} öppnade${n?' · '+n+' med svåra stunder de senaste tre dagarna':''}</p></div><label class="vbtn" for="v-file">Öppna fler filer</label></header>
+  return `<header class="vhead"><div><h1>Patienter</h1><p class="mut">${L.length} öppnade${n?' · '+n+' behöver uppmärksamhet':''}</p></div><label class="vbtn" for="v-file">Öppna fler filer</label></header>
     <div class="vfind"><input type="search" class="vq" id="v-q2" placeholder="Sök patient" autocomplete="off" aria-label="Sök patient"><div class="vtabs"><div>${sorts.map(([k,l])=>`<button data-vsort="${k}" aria-pressed="${VSORT===k}">${l}</button>`).join('')}</div></div></div>
     <div class="vcard vtable vplist"><table><thead><tr><th>Patient</th><th>Period</th><th>Enligt planen</th><th>Utanför planen</th><th>Senast loggat</th><th></th></tr></thead><tbody>
     ${L.map(({f,i,st})=>`<tr data-vpat="${i}" data-vname="${esc(vName(f,i).toLowerCase())}" tabindex="0"><td><b class="vpn">${st.recent?'<i class="w" title="Svåra stunder de senaste tre dagarna"></i>':'<i></i>'}${esc(vName(f,i))}</b></td><td>${shortDate(f.from)} – ${shortDate(f.to)}</td><td>${st.pct==null?'–':`<span class="vpbar"><i style="width:${st.pct}%"></i></span>${st.pct} %`}</td><td>${st.out?`<b>${st.out}</b>${st.star?` <span class="mut">· ${st.star} med *</span>`:''}`:'<span class="mut">0</span>'}</td><td>${st.lastLog?shortDate(st.lastLog.slice(0,10))+' '+st.lastLog.slice(10):'–'}</td><td class="vgo">›</td></tr>`).join('')}
@@ -2194,7 +2194,6 @@ function vSide(){
   return `<aside class="vside"><div class="vlogo">${LOGO}<span>För vården</span></div>
     <nav class="vnav"><label for="v-file" class="${VCUR<0&&!VPAGE?'cur':''}" tabindex="0">Öppna delningsfil</label>${VFILES.length>1?`<button data-act="vList" class="${VPAGE==='list'?'cur':''}">Alla patienter <span class="vn">${VFILES.length}</span></button>`:''}<button data-act="vPlan">Gör en måltidsplan</button><button data-act="vBlank">Tom blankett</button></nav>
     ${VFILES.length?`<p class="vsub">Patienter</p><input type="search" class="vq vqs" id="v-q" placeholder="Sök  /" autocomplete="off" aria-label="Sök patient"><nav class="vnav vplst">${vSorted().map(({f,i,st})=>`<button data-vpat="${i}" data-vname="${esc(vName(f,i).toLowerCase())}" class="${i===VCUR&&!VPAGE?'cur':''}"><span>${esc(vName(f,i))}<small>${st.pct==null?'':st.pct+' % · '}${shortDate(f.to)}</small></span>${st.recent?'<i class="w" title="Svåra stunder de senaste tre dagarna"></i>':''}</button>`).join('')}</nav><p class="vnone vsub" hidden>Ingen träff</p>`:''}
-    <p class="vfoot">Läsvy. Inget sparas på den här enheten. Stänger du fliken försvinner filerna.</p>
     <input type="file" id="v-file" accept=".json,application/json" multiple hidden></aside>`;
 }
 function vDay(d){
@@ -2232,28 +2231,28 @@ function vSummary(){
   for(let d=VARD.from;d<=VARD.to;d=addDays(d,1)){nd++;const st=planStatus(d);tot+=st.slots.length;done+=st.done;skip+=st.slots.filter(x=>x.skipped).length;
     entriesOn(d).forEach(e=>{if(e.outside)out++;if(e.unplanned||(e.beh||[]).length)star++;if(e.before!=null&&e.after!=null){b+=e.before;a+=e.after;nf++}});dr+=drinksOn(d)}
   const f=x=>x.toFixed(1).replace('.',',');
-  return `<div class="vsum"><div><small>Enligt planen</small><b>${tot?Math.round(done/tot*100)+' %':'–'}</b><span>${done} av ${tot} måltider</span></div>
-    <div><small>Hoppade över</small><b>${skip}</b><span>måltider</span></div>
-    <div class="${out?'warm':''}"><small>Utanför planen</small><b>${out}</b><span>${star?star+' med * eller K/L/M/V':'gånger'}</span></div>
-    <div><small>Oro före → efter</small><b>${nf?f(b/nf)+' → '+f(a/nf):'–'}</b><span>snitt, skala 1–5</span></div>
-    <div><small>Dryck</small><b>${nd?f(dr/nd):'–'}</b><span>glas per dag</span></div></div>`;
+  return `<div class="vsum"><div><small>Enligt planen</small><b>${tot?Math.round(done/tot*100)+' %':'–'}</b><span>${done} av ${tot}</span></div>
+    <div><small>Hoppade över</small><b>${skip}</b></div>
+    <div class="${out?'warm':''}"><small>Utanför planen</small><b>${out}</b>${star?`<span>${star} med *</span>`:''}</div>
+    <div><small>Oro före → efter</small><b>${nf?f(b/nf)+' → '+f(a/nf):'–'}</b></div>
+    <div><small>Dryck per dag</small><b>${nd?f(dr/nd)+' glas':'–'}</b></div></div>`;
 }
 function vReasons(){
-  if(!VARD.hasReasons)return `<div class="vcard"><p class="mut">Patienten har inte delat Skäl till förändring i den här filen.</p></div>`;
+  if(!VARD.hasReasons)return `<div class="vcard"><p class="mut">Inte delat.</p></div>`;
   return `<div class="vquad">${QUAD.map(([k,t,c])=>`<div class="vcard ${c}"><h3>${esc(t)}</h3>${(S.reasons[k]||[]).length?`<ul>${S.reasons[k].map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="mut">Inget skrivet.</p>'}</div>`).join('')}</div>`;
 }
 function vVard(){
   let main;
   if(VPAGE==='list')main=vPatients();
-  else if(!VARD)main=`<header class="vhead"><div><h1>Vårdvy</h1><p class="mut">Öppna filen som patienten skickat från Grostund.</p></div></header>
-    <div class="vstart"><label class="vcard vbig" for="v-file"><b>Öppna delningsfil</b><span class="mut">Patienten skickar den från sin PDF-vy, via mejl eller USB.</span></label>
-    <button class="vcard vbig" data-act="vPlan"><b>Gör en måltidsplan</b><span class="mut">Du får en länk. Patienten öppnar den och godkänner planen.</span></button>
-    <button class="vcard vbig" data-act="vBlank"><b>Tom blankett</b><span class="mut">Självobservation som PDF att skriva ut.</span></button></div><p class="mut" id="v-msg" role="status"></p>`;
+  else if(!VARD)main=`<header class="vhead"><div><h1>Vårdvy</h1></div></header>
+    <div class="vstart"><label class="vcard vbig" for="v-file"><b>Öppna delningsfil</b></label>
+    <button class="vcard vbig" data-act="vPlan"><b>Gör en måltidsplan</b></button>
+    <button class="vcard vbig" data-act="vBlank"><b>Tom blankett</b></button></div><p class="mut" id="v-msg" role="status"></p>`;
   else{const cr=VARD.created?new Date(VARD.created):null;
     const tabs=[['dag','Dag'],['vecka','Vecka'],['blad','Blankett'],['skal','Skäl till förändring']];
     const nav=vardTab==='blad'?`<div class="vdate"><button data-vdnav="-1" ${day<=VARD.from?'disabled':''} aria-label="Föregående dag">‹</button><b>${longDate(day)}</b><button data-vdnav="1" ${day>=VARD.to?'disabled':''} aria-label="Nästa dag">›</button></div>`:'';
     main=`<header class="vhead"><div><h1>${esc(VARD.name||'Patient')}</h1><p class="mut">Måltidsplan med ${S.plan.length} ${S.plan.length===1?'måltid':'måltider'}${cr?' · Delad '+cr.getDate()+' '+MONTHS[cr.getMonth()]:''}</p></div>
-      <span class="vpill">${shortDate(VARD.from)} – ${shortDate(VARD.to)} · Bara läsa</span></header>${vSummary()}
+      <span class="vpill">${shortDate(VARD.from)} – ${shortDate(VARD.to)}</span></header>${vSummary()}
       <div class="vtabs"><div>${tabs.map(([k,l])=>`<button data-vtab="${k}" aria-pressed="${vardTab===k}">${l}</button>`).join('')}</div>${nav}</div>
       ${vardTab==='dag'?vDay(day):vardTab==='vecka'?weekGrid(day):vardTab==='blad'?sheetHTML(day):vReasons()}`}
   return `<div class="vapp">${vSide()}<section class="vmain">${main}</section></div>`;
