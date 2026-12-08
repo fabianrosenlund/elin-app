@@ -340,6 +340,9 @@ details.more[open] summary{margin-bottom:10px}
 .help-item.urgent{background:var(--warm-soft)}
 .num{font-size:1.4rem;font-weight:700;letter-spacing:-.01em;user-select:all;font-variant-numeric:tabular-nums}
 footer.disc{font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchip input{position:absolute;opacity:0;pointer-events:none}
+.pchip span{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1.5px solid transparent;border-radius:999px;padding:8px 14px;font-size:.92rem;cursor:pointer;color:var(--muted)}
+.pchip input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--ink);font-weight:700}.pchip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .switch input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
@@ -1768,32 +1771,24 @@ function pdfPreview(from,to,withEx,po){po=Object.assign({ex:withEx},po||{});
     <table><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
     <tr><th>Kl</th><th>Konsumerad mat och dryck</th><th>Plats</th><th>*</th><th>K/L/M/V</th><th>Sammanhang och kommentarer</th></tr>${body}</table>
     <div class="pf"><span>Skapad i Grostund</span><span>Sida ${days.indexOf(show)+1} av ${days.length}</span></div></div>
-    <p class="pdfcap">Så ser en sida ut. Du får en sida per dag, ${days.length} ${days.length===1?'sida':'sidor'} totalt.</p>`;
+    <p class="pdfcap">${days.length} ${days.length===1?'sida':'sidor'}, en per dag</p>`;
 }
+const pchip=(id,l,on,ic='')=>`<label class="pchip"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${ic}${l}</span></label>`;
 function pdfSheet(){
   const to=day, from=addDays(day,-6);
   openSheet(`<header><h2>Ladda ner som PDF</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
-   <p class="muted">Som pappersblanketten, en sida per dag.</p>
    <div class="pdfwrap" id="p-prev"></div>
    <div class="two"><div class="field"><label for="p-from">Från</label><input type="date" id="p-from" value="${from}" max="${today()}"></div>
    <div class="field"><label for="p-to">Till</label><input type="date" id="p-to" value="${to}" max="${today()}"></div></div>
-   <div class="field"><label for="p-name">Namn på blanketten (valfritt)</label><input type="text" id="p-name" value="${esc(S.settings.name)}" placeholder="Lämna tomt om du vill"></div>
-   <p class="small muted" id="p-priv-n"></p>
-   <label class="switch"><span>Ta med tankar och kommentarer</span><input type="checkbox" id="p-notes" checked></label>
-   <label class="switch"><span>Ta med kropp, impuls och strategi</span><input type="checkbox" id="p-chain" checked></label>
-   <label class="switch"><span>Ta med oro före och efter, och det som var gott</span><input type="checkbox" id="p-feel" checked></label>
-   <label class="switch"><span>Ta med hur du mått under dagen</span><input type="checkbox" id="p-mood" checked></label>
-   <label class="switch"><span>Ta med portionens storlek</span><input type="checkbox" id="p-portion" checked></label>
-   <label class="switch"><span>Ta med foton</span><input type="checkbox" id="p-photos" checked></label>
-   <label class="switch"><span>Sammanfattning för behandlaren: måltider, dryck och utmaningar</span><input type="checkbox" id="p-sum" checked></label>
-   <label class="switch"><span>Ta med Skäl till förändring</span><input type="checkbox" id="p-reasons" checked></label>
-   <label class="switch"><span>Ta med det som är Bara för mig</span><input type="checkbox" id="p-priv"></label>
-   <label class="switch"><span>Ta med exempelraderna</span><input type="checkbox" id="p-ex" ${S.entries.some(e=>e.example)&&!S.entries.some(e=>!e.example)?'checked':''}></label>
-   <button class="primary" id="p-go">Ladda ner PDF</button><button class="ghost" id="p-share">Skicka som fil till vårdvyn</button><p class="small muted" id="p-msg" role="status"></p>`,()=>{
+   <div class="field"><label for="p-name">Namn</label><input type="text" id="p-name" value="${esc(S.settings.name)}" placeholder="Valfritt"></div>
+   <div class="field"><span class="lbl">Med i PDF:en</span><div class="pchips">${pchip('p-notes','Tankar',1)}${pchip('p-chain','Kropp och impuls',1)}${pchip('p-feel','Oro och det goda',1)}${pchip('p-mood','Mående',1)}${pchip('p-portion','Portioner',1)}${pchip('p-photos','Foton',1)}${pchip('p-priv','Bara för mig',0,LOCK)}</div>
+     <p class="small muted" id="p-priv-n"></p></div>
+   <div class="field"><span class="lbl">Extra sidor</span><div class="pchips">${pchip('p-sum','Sammanfattning',1)}${pchip('p-reasons','Skäl till förändring',1)}${S.entries.some(e=>e.example)?pchip('p-ex','Exempelrader',!S.entries.some(e=>!e.example)):`<input type="checkbox" id="p-ex" hidden>`}</div></div>
+   <button class="primary" id="p-go">Ladda ner PDF</button><button class="ghost" id="p-share">Skicka till vårdvyn</button><p class="small muted" id="p-msg" role="status"></p>`,()=>{
     const po=()=>({ex:$('#p-ex').checked,priv:$('#p-priv').checked,notes:$('#p-notes').checked,chain:$('#p-chain').checked});
     const prev=()=>{let f=$('#p-from').value||from,t=$('#p-to').value||to;if(f>t)[f,t]=[t,f];$('#p-prev').innerHTML=pdfPreview(f,t,$('#p-ex').checked,po());
       const n=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='none'&&($('#p-ex').checked||!e.example)).length,m=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='nothoughts').length;
-      $('#p-priv-n').textContent=[n?`${n} ${n===1?'inlägg är':'inlägg är'} Bara för mig och följer inte med.`:'',m?`${m} ${m===1?'inlägg':'inlägg'} följer med utan tankar.`:''].filter(Boolean).join(' ')};
+      $('#p-priv-n').textContent=[n&&!$('#p-priv').checked?`${n} dolda`:'',m?`${m} utan tankar`:''].filter(Boolean).join(' · ')};
     prev();['p-from','p-to','p-ex','p-priv','p-notes','p-chain'].forEach(id=>$('#'+id).addEventListener('change',prev));
     $('#p-share').addEventListener('click',async()=>{const msg=$('#p-msg');let f=$('#p-from').value,t=$('#p-to').value;if(!f||!t){msg.textContent='Välj ett datum i båda fälten.';return}if(f>t)[f,t]=[t,f];
       S.settings.name=$('#p-name').value.trim();save();
