@@ -127,6 +127,8 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .tl-cta.skipb{color:var(--muted);border-style:dotted}
 .okq{font-weight:700}
 .chip.g{background:color-mix(in srgb,var(--sun) 20%,var(--surface));color:var(--ink)}
+.chip.priv{background:var(--sunk);color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.seg button .lock{vertical-align:-2px;margin-right:5px}
 .chip.ex{border:1px dashed var(--muted);background:none}
 .empty{padding:24px 18px;text-align:center;color:var(--muted)}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
@@ -768,6 +770,13 @@ const PLACES=['Köket','Matsalen','Skolan','Jobbet','Vardagsrummet','Restaurang'
 const COMPANY=['Ensam','Familjen','Vänner','Partner','Kollegor','Klasskompisar'];
 const GOOD=['Smaken','Sällskapet','Värmen och myset','Doften','Att jag klarade det','Ett fint minne','Lugnet'];
 const OKNOTE='Det gick bra.';
+const LOCK='<svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const SHARE=[['all','Dela allt'],['nothoughts','Utan tankar'],['none','Bara för mig']];
+const shareOf=e=>e.share==='none'||e.share==='nothoughts'?e.share:'all';
+function pdfEntry(e,opts){const sh=shareOf(e);if(sh==='none'&&!opts.priv)return null;
+  if(sh==='all'||opts.priv)return(opts.notes===false||opts.chain===false)?{...e,note:opts.notes===false?'':e.note,chain:opts.chain===false?null:e.chain}:e;
+  return{...e,note:'',chain:null,good:[],goodText:'',before:null,after:null}}
+const pdfList=(d,opts)=>entriesOn(d).filter(e=>opts.ex||!e.example).map(e=>pdfEntry(e,opts)).filter(Boolean);
 const PORTION=['Mycket mindre','Mindre','Ungefär vanlig','Mer','Mycket mer'];
 const portionTxt=e=>e.portion?(e.portion==='Ungefär vanlig'?'ungefär vanlig portion':e.portion.toLowerCase()+' än vanligt'):'';
 const CHAIN=[
@@ -1029,7 +1038,7 @@ const drinksOn=d=>(S.drinks[d]&&S.drinks[d].n)||0;
 function noteCard(e){
   const ph=e.photo?getPhoto(e.id):null;
   return `<button class="note-card" data-edit="${e.id}"><span style="min-width:0"><span class="hw">${esc(e.what)}</span>
-    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.portion||e.portionText?`<span class="chip">${esc([portionTxt(e),e.portionText].filter(Boolean).join(', '))}</span>`:''}${e.photoAfter?'<span class="chip">Före och efter</span>':''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
+    <span class="meta">${e.example?'<span class="chip ex">exempel</span>':''}${shareOf(e)==='none'?`<span class="chip priv">${LOCK}Bara för mig</span>`:shareOf(e)==='nothoughts'?'<span class="chip priv">Tankarna stannar här</span>':''}${e.place||e.company?`<span class="chip">${esc([e.place,e.company].filter(Boolean).join(' · '))}</span>`:''}${e.portion||e.portionText?`<span class="chip">${esc([portionTxt(e),e.portionText].filter(Boolean).join(', '))}</span>`:''}${e.photoAfter?'<span class="chip">Före och efter</span>':''}${e.unplanned?'<span class="chip star">* hetsätning / för mycket</span>':''}${(e.beh||[]).map(b=>`<span class="chip b">${b}</span>`).join('')}${e.good.length||e.goodText?`<span class="chip g">Gott: ${esc(e.good.join(', ').toLowerCase()||'ja')}</span>`:''}${e.before!=null?`<span class="chip">Före: ${FEEL[e.before-1].toLowerCase()}${e.after!=null?', efter: '+FEEL[e.after-1].toLowerCase():''}</span>`:''}</span>
     ${e.note?`<span class="note">${esc(e.note)}</span>`:''}${e.chain?`<span class="note small">${esc(chainText(e))}</span>`:''}</span>${ph?`<img src="${ph}" alt="">`:''}</button>`;
 }
 const MOODS=[['Lugnt',''],['Okej',''],['Tungt','Andas gärna en stund.'],['Stressigt','Luta dig mot planen.'],['Vet inte','']];
@@ -1568,6 +1577,7 @@ function entrySheet(e,preset){
           <textarea class="grow" rows="3" id="f-note" placeholder="Vad hände innan? Vad tänkte du? Vad hjälpte?" ${needNote()?'aria-required="true"':''}>${esc(d.note)}</textarea>${errField==='note'?`<p class="err" role="alert">${esc(err)}</p>`:''}</div>
         <div class="field"><div class="btnrow"><button type="button" class="toggle" id="f-out" aria-pressed="${!!d.outside}">Utanför planen</button><button type="button" class="toggle star" id="f-star" aria-pressed="${d.unplanned}">* Hetsätning eller för mycket</button></div></div>
         ${chainFields(d)}
+        <div class="field"><span class="lbl">I PDF:en till vården</span><div class="seg" data-share>${SHARE.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${shareOf(d)===k}">${k==='none'?LOCK:''}${l}</button>`).join('')}</div></div>
         <details class="more" ${d.beh.length?'open':''}><summary>Ätstörningsbeteenden (valfritt)</summary>
           <div class="field"><div class="seg b" data-multi>${BEH.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${d.beh.includes(k)}">${k} · ${l}</button>`).join('')}</div></div></details>`;
       const last=step===N-1, quick=d.kind==='dryck'&&step===0, saveNow=last||quick||!isNew;
@@ -1611,6 +1621,7 @@ function entrySheet(e,preset){
       if(b.closest('[data-starter]')){const ta=$('#f-note');ta.value=(ta.value?ta.value.replace(/\s*$/,'')+'\n':'')+b.dataset.v;d.note=ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);grow(ta);clearErr();return}
       if(b.closest('[data-multi]')){const v=b.dataset.v;d.beh=d.beh.includes(v)?d.beh.filter(x=>x!==v):[...d.beh,v];b.setAttribute('aria-pressed',d.beh.includes(v));return}
       if(b.id==='f-star'){d.unplanned=!d.unplanned;b.setAttribute('aria-pressed',d.unplanned);return}
+      if(b.closest('[data-share]')){d.share=b.dataset.v==='all'?undefined:b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===shareOf(d)));return}
       if(b.id==='f-out'){d.outside=!d.outside;b.setAttribute('aria-pressed',d.outside);return}
       if(b.hasAttribute('data-del')){const old=S.entries.find(x=>x.id===d.id),idx=S.entries.indexOf(old);S.entries=S.entries.filter(x=>x.id!==d.id);save();closeSheet();render();
         const t=setTimeout(()=>delPhoto(d.id),6500);toast('Borttagen.',6000,{label:'Ångra',fn:()=>{clearTimeout(t);if(old){S.entries.splice(Math.max(0,idx),0,old);save();render()}}});return}
@@ -1702,11 +1713,11 @@ function settingsSheet(){
 }
 
 /* ---------- PDF ---------- */
-function pdfPreview(from,to,withEx){
+function pdfPreview(from,to,withEx,po){po=Object.assign({ex:withEx},po||{});
   const days=[];for(let d=from;d<=to&&days.length<62;d=addDays(d,1))days.push(d);
-  const has=d=>entriesOn(d).some(e=>withEx||!e.example);
+  const has=d=>pdfList(d,po).length>0;
   const show=[...days].reverse().find(has)||to;
-  const rows=entriesOn(show).filter(e=>withEx||!e.example).slice(0,8);
+  const rows=pdfList(show,po).slice(0,8);
   const W=[9,30,18,5,12,26];
   const cells=e=>[esc(e.time),(e.kind==='maltid'?'[ ':'')+(e.skipped?esc(e.label)+': hoppade över':(e.outside?'(utanför planen) ':'')+esc(e.what)),esc(e.place),e.unplanned?'*':'',(e.beh||[]).join(' '),esc([e.note,chainText(e)].filter(Boolean).join(' '))];
   const body=rows.map(e=>`<tr>${cells(e).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+Array.from({length:Math.max(0,8-rows.length)},()=>`<tr>${W.map(()=>'<td></td>').join('')}</tr>`).join('');
@@ -1725,24 +1736,31 @@ function pdfSheet(){
    <div class="two"><div class="field"><label for="p-from">Från</label><input type="date" id="p-from" value="${from}" max="${today()}"></div>
    <div class="field"><label for="p-to">Till</label><input type="date" id="p-to" value="${to}" max="${today()}"></div></div>
    <div class="field"><label for="p-name">Namn på blanketten (valfritt)</label><input type="text" id="p-name" value="${esc(S.settings.name)}" placeholder="Lämna tomt om du vill"></div>
+   <p class="small muted" id="p-priv-n"></p>
+   <label class="switch"><span>Ta med tankar och kommentarer</span><input type="checkbox" id="p-notes" checked></label>
+   <label class="switch"><span>Ta med kropp, impuls och strategi</span><input type="checkbox" id="p-chain" checked></label>
    <label class="switch"><span>Ta med oro före och efter, och det som var gott</span><input type="checkbox" id="p-feel" checked></label>
    <label class="switch"><span>Ta med hur du mått under dagen</span><input type="checkbox" id="p-mood" checked></label>
    <label class="switch"><span>Ta med portionens storlek</span><input type="checkbox" id="p-portion" checked></label>
    <label class="switch"><span>Ta med foton</span><input type="checkbox" id="p-photos" checked></label>
    <label class="switch"><span>Sammanfattning för behandlaren: måltider, dryck och utmaningar</span><input type="checkbox" id="p-sum" checked></label>
    <label class="switch"><span>Ta med Skäl till förändring</span><input type="checkbox" id="p-reasons" checked></label>
+   <label class="switch"><span>Ta med det som är Bara för mig</span><input type="checkbox" id="p-priv"></label>
    <label class="switch"><span>Ta med exempelraderna</span><input type="checkbox" id="p-ex" ${S.entries.some(e=>e.example)&&!S.entries.some(e=>!e.example)?'checked':''}></label>
    <button class="primary" id="p-go">Ladda ner PDF</button><p class="small muted" id="p-msg" role="status"></p>`,()=>{
-    const prev=()=>{let f=$('#p-from').value||from,t=$('#p-to').value||to;if(f>t)[f,t]=[t,f];$('#p-prev').innerHTML=pdfPreview(f,t,$('#p-ex').checked)};
-    prev();['p-from','p-to','p-ex'].forEach(id=>$('#'+id).addEventListener('change',prev));
+    const po=()=>({ex:$('#p-ex').checked,priv:$('#p-priv').checked,notes:$('#p-notes').checked,chain:$('#p-chain').checked});
+    const prev=()=>{let f=$('#p-from').value||from,t=$('#p-to').value||to;if(f>t)[f,t]=[t,f];$('#p-prev').innerHTML=pdfPreview(f,t,$('#p-ex').checked,po());
+      const n=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='none'&&($('#p-ex').checked||!e.example)).length,m=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='nothoughts').length;
+      $('#p-priv-n').textContent=[n?`${n} ${n===1?'inlägg är':'inlägg är'} Bara för mig och följer inte med.`:'',m?`${m} ${m===1?'inlägg':'inlägg'} följer med utan tankar.`:''].filter(Boolean).join(' ')};
+    prev();['p-from','p-to','p-ex','p-priv','p-notes','p-chain'].forEach(id=>$('#'+id).addEventListener('change',prev));
     $('#p-go').addEventListener('click',async()=>{
       const msg=$('#p-msg'),btn=$('#p-go');
       let from=$('#p-from').value,to=$('#p-to').value;if(!from||!to){msg.textContent='Välj ett datum i båda fälten.';return}
       if(from>to)[from,to]=[to,from];
       S.settings.name=$('#p-name').value.trim();save();
-      const opts={portion:$('#p-portion').checked,photos:$('#p-photos').checked,mood:$('#p-mood').checked,feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked};
+      const opts={portion:$('#p-portion').checked,photos:$('#p-photos').checked,mood:$('#p-mood').checked,feel:$('#p-feel').checked,reasons:$('#p-reasons').checked,ex:$('#p-ex').checked,sum:$('#p-sum').checked,priv:$('#p-priv').checked,notes:$('#p-notes').checked,chain:$('#p-chain').checked};
       if(!window.jspdf){msg.textContent='PDF-verktyget kunde inte laddas. Kontrollera internetanslutningen och försök igen.';return}
-      if(opts.photos){opts.ph={};for(const e of S.entries.filter(e=>e.date>=from&&e.date<=to&&(opts.ex||!e.example))){if(e.photo){const u=await PH.load(e.id);if(u)opts.ph[e.id]=u}if(e.photoAfter){const u=await PH.load(e.id+'_e');if(u)opts.ph[e.id+'_e']=u}}}
+      if(opts.photos){opts.ph={};for(const e of S.entries.filter(e=>e.date>=from&&e.date<=to&&(opts.ex||!e.example)&&(opts.priv||shareOf(e)!=='none'))){if(e.photo){const u=await PH.load(e.id);if(u)opts.ph[e.id]=u}if(e.photoAfter){const u=await PH.load(e.id+'_e');if(u)opts.ph[e.id+'_e']=u}}}
       const res=buildPdf(from,to,opts);
       if(!res.days){msg.textContent='Det finns inga loggar mellan de datumen. Välj en annan period.';return}
       btn.disabled=true;msg.textContent='Förbereder…';
@@ -1754,7 +1772,7 @@ function pdfSheet(){
 }
 function buildPdf(from,to,opts){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
-  const days=[];for(let d=from;d<=to;d=addDays(d,1)){const l=entriesOn(d).filter(e=>opts.ex||!e.example);
+  const days=[];for(let d=from;d<=to;d=addDays(d,1)){const l=pdfList(d,opts);
     if(opts.mood)checkinsOn(d).forEach(c=>l.push({id:c.id,time:c.time,kind:'mood',label:'',what:'Mående: '+c.mood.toLowerCase(),note:c.note||'',place:'',company:'',beh:[],good:[],goodText:'',before:null,after:null}));
     l.sort((a,b)=>a.time.localeCompare(b.time));if(l.length)days.push([d,l])}
   if(!days.length)return{days:0};
@@ -1773,7 +1791,7 @@ function buildPdf(from,to,opts){
     let y=34;const kv=(k,v)=>{doc.setFont('helvetica','bold');doc.text(k,X,y);doc.setFont('helvetica','normal');doc.text(String(v),X+48,y);y+=5.5};
     doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Måltider och dryck per dag',X,y);y+=6;doc.setFontSize(9.5);
     const cx=[X,X+38,X+78];['Datum','Ät-tillfällen','Dryck'].forEach((t,i)=>doc.text(t,cx[i],y));y+=1.5;doc.line(X,y,X+120,y);y+=4.5;doc.setFont('helvetica','normal');
-    for(let d=from;d<=to&&y<BOTTOM-30;d=addDays(d,1)){const all=entriesOn(d).filter(e=>opts.ex||!e.example);const l=all.filter(e=>e.kind!=='dryck'&&!e.skipped);
+    for(let d=from;d<=to&&y<BOTTOM-30;d=addDays(d,1)){const all=pdfList(d,opts);const l=all.filter(e=>e.kind!=='dryck'&&!e.skipped);
       [d,String(l.length),drinksOn(d)?drinksOn(d)+' glas':'-'].forEach((t,i)=>doc.text(t,cx[i],y));y+=5}
     y+=6;
     if(S.ladder.length&&y<BOTTOM-20){doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Utmaningsstege',X,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');
