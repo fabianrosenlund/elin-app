@@ -1788,7 +1788,7 @@ function pdfSheet(){
     const po=()=>({ex:$('#p-ex').checked,priv:$('#p-priv').checked,notes:$('#p-notes').checked,chain:$('#p-chain').checked});
     const prev=()=>{let f=$('#p-from').value||from,t=$('#p-to').value||to;if(f>t)[f,t]=[t,f];$('#p-prev').innerHTML=pdfPreview(f,t,$('#p-ex').checked,po());
       const n=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='none'&&($('#p-ex').checked||!e.example)).length,m=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='nothoughts').length;
-      $('#p-priv-n').textContent=[n&&!$('#p-priv').checked?`${n} dolda`:'',m?`${m} utan tankar`:''].filter(Boolean).join(' · ')};
+      $('#p-priv-n').textContent=[n&&!$('#p-priv').checked?`${n} inlägg är Bara för mig`:'',m?`${m} delas utan tankar`:''].filter(Boolean).join(', ')};
     prev();['p-from','p-to','p-ex','p-priv','p-notes','p-chain'].forEach(id=>$('#'+id).addEventListener('change',prev));
     $('#p-share').addEventListener('click',async()=>{const msg=$('#p-msg');let f=$('#p-from').value,t=$('#p-to').value;if(!f||!t){msg.textContent='Välj ett datum i båda fälten.';return}if(f>t)[f,t]=[t,f];
       S.settings.name=$('#p-name').value.trim();save();
