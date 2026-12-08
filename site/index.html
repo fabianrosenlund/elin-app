@@ -143,6 +143,44 @@ nav.tabs button[aria-current="page"] span::after{content:"";position:absolute;le
 .chip.g{background:color-mix(in srgb,var(--sun) 20%,var(--surface));color:var(--ink)}
 .chip.priv{background:var(--sunk);color:var(--muted);display:inline-flex;align-items:center;gap:4px}
 .seg button .lock{vertical-align:-2px;margin-right:5px}
+.dbseg{margin:-4px 0 14px}
+.blad{background:#fff;color:#141c16;border-radius:14px;padding:14px 12px 10px;box-shadow:0 1px 0 var(--line);margin:12px 0}
+.blad-h{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin-bottom:10px}
+.blad-s,.wk-s{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.blad table{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:.84rem;line-height:1.35}
+.blad th{font-size:.74rem;font-weight:700;text-align:left;border:1px solid #333;padding:6px 5px;vertical-align:bottom}
+.blad td{border-left:1px solid #333;border-right:1px solid #333;border-bottom:1px solid #d5d5d5;padding:6px 5px;vertical-align:top;word-wrap:break-word}
+.blad tbody tr:last-child td{border-bottom:1px solid #333}
+.blad td.c,.wk td.c{text-align:center;font-weight:700}
+.blad tr.meal td:nth-child(2){border-left:2px solid #333;padding-left:7px}
+.blad tr.mood td{color:#5a6a5e;font-style:italic}
+.blad tr.ed{cursor:pointer}.blad tr.ed:hover td{background:#f6f8f4}
+.blad td i{font-style:normal;color:#5a6a5e}.blad .pt{color:#5a6a5e}
+.blad td.empty{text-align:center;color:#888;padding:22px}
+.blad-l{font-size:.74rem;color:#5a6a5e;margin:8px 0 0}
+@media(max-width:560px){.blad table,.blad tbody,.blad colgroup{display:block;min-width:0}.blad thead,.blad colgroup{display:none}
+.blad tr{display:grid;grid-template-columns:48px 1fr auto auto;column-gap:4px;border-top:1px solid #d5d5d5;padding:8px 0}.blad tbody tr:first-child{border-top:2px solid #333}.blad tbody tr:last-child{border-bottom:2px solid #333}
+.blad td,.blad tbody tr:last-child td{border:0!important;padding:0 2px}.blad tr.meal td:nth-child(2){padding-left:2px}
+.blad td:nth-child(1){grid-row:1;grid-column:1;font-weight:700}.blad td:nth-child(2){grid-row:1;grid-column:2}.blad td:nth-child(4){grid-row:1;grid-column:3}.blad td:nth-child(5){grid-row:1;grid-column:4}
+.blad td:nth-child(3){grid-row:2;grid-column:2/-1;color:#5a6a5e;font-size:.78rem}.blad td:nth-child(3):empty,.blad td:nth-child(6):empty{display:none}.blad td:nth-child(6){grid-row:3;grid-column:2/-1;margin-top:3px}
+.blad td.empty{grid-column:1/-1}}
+.wkhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.wkhead .ghost.sm{margin-left:auto;padding:8px 14px;font-size:.88rem}
+table.wk{border-collapse:separate;border-spacing:0;min-width:760px;width:100%;font-size:.8rem;background:var(--surface);border-radius:14px;overflow:hidden}
+.wk th,.wk td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.wk tr:first-child th{font-size:.72rem;color:var(--muted);font-weight:700;background:var(--sunk)}
+.wk th small{display:block;font-weight:400}
+.wk tr[data-wk]{cursor:pointer}.wk tr[data-wk]:hover td,.wk tr[data-wk]:focus td{background:var(--soft)}
+.wk tr>th:first-child{white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1}
+.wk td.ok b,.wk td b{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.wk td.sk{color:var(--warm);font-style:italic}.wk td.no{color:var(--muted)}.wk tr.fut{opacity:.35}
+body.session header.top,body.session nav.tabs,body.session .pagehead,body.session .dbseg{display:none}
+body.session #app{max-width:none}body.session table.wk{font-size:1rem}body.session .wk th,body.session .wk td{padding:12px 10px}
+body.vard nav.tabs{display:none}body.vard #scroller{padding-bottom:24px}
+.vcards{display:grid;gap:12px;margin-top:14px}.vcard{text-align:left;cursor:pointer;display:block;width:100%;border:0;font:inherit;color:inherit}.vcard h3{margin:0 0 4px}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 14px;margin:6px 0 14px;font-size:.92rem}
+.vweek{overflow-x:auto}
+.vplan{display:grid;gap:6px;margin:6px 0 14px}.vplan div{display:flex;justify-content:space-between;background:var(--surface);border-radius:10px;padding:10px 14px}.vplan time{color:var(--muted)}
 .chip.ex{border:1px dashed var(--muted);background:none}
 .empty{padding:24px 18px;text-align:center;color:var(--muted)}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
@@ -761,7 +799,8 @@ function mergeData(inc){
 }
 const b64=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
-let MOVED=null;
+let MOVED=null, VARD=null, VARDMODE=/^#vard/.test(location.hash), PENDING_PLAN=null, dbMode='tl', vardTab='vecka';
+try{const m=location.hash.match(/^#plan=(.+)$/);if(m){const o=JSON.parse(unb64(m[1]));if(Array.isArray(o.plan)&&o.plan.length)PENDING_PLAN=o;history.replaceState(null,'',location.pathname)}}catch(e){history.replaceState(null,'',location.pathname)}
 try{const m=location.hash.match(/^#flytt=(.+)$/);if(m){const pm=mergeData(JSON.parse(unb64(m[1])));history.replaceState(null,'',location.pathname);pm.then(n=>{try{sessionStorage.setItem('grostund.moved',String(n))}catch(e){}location.reload()}).catch(()=>{MOVED=-1});MOVED=undefined}}catch(e){MOVED=-1;history.replaceState(null,'',location.pathname)}
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -881,7 +920,7 @@ S.entries.forEach(e=>{e.good=e.good||[];e.goodText=e.goodText||'';
   /* SCÄ-blankettens koder: H blir *, T blir M */
   if((e.beh||[]).some(b=>b==='H'||b==='T'))codesMigrated=true;
   if((e.beh||[]).includes('H'))e.unplanned=true;e.beh=[...new Set((e.beh||[]).filter(b=>b!=='H').map(b=>b==='T'?'M':b))].sort((a,b)=>'KLMV'.indexOf(a)-'KLMV'.indexOf(b))});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}};
+const save=()=>{if(VARD)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}};
 if(codesMigrated)save();
 const getPhoto=id=>PH.get(id);
 const setPhoto=(id,url)=>{PH.put(id,url).then(ok=>{if(!ok)toast('Fotot gick inte att spara, men loggen är sparad.')});return true};
@@ -1026,6 +1065,7 @@ function vMove(){
     <div class="foot">${n?`<button class="primary" data-act="moveGo">Flytta till Grostund</button><button class="ghost" data-act="backupSave">Spara en kopia som fil</button>`:''}<a class="ghost" style="text-align:center" href="${NEWURL}">Öppna Grostund</a><p class="small muted" id="mv-msg" role="status"></p></div></div>`}
 function render(){
   if(OLDHOST){document.body.classList.add('ob');$('#tabs').innerHTML='';$('#app').innerHTML=vMove();return}
+  if(VARDMODE){document.body.classList.add('vard');$('#tabs').innerHTML='';$('#app').innerHTML=vVard();return}
   document.body.classList.toggle('ob',!S.settings.onboarded);
   if(!S.settings.onboarded){$('#tabs').innerHTML='';$('#app').innerHTML=vOnboard();return}
   const cur=PARENT[view]?(backTo&&TABS.some(t=>t[0]===backTo)?backTo:PARENT[view]):view;
@@ -1111,8 +1151,10 @@ function vDagbok(){
   });
   if(!nowPlaced)tl+=nowEl;
   const jn=S.journal.filter(n=>n.date===day);
+  if(dbMode==='blad')return `<div class="pagehead"><h1>Dagbok</h1></div>${dbSeg()}${weekStrip()}${sheetHTML(day)}<div class="btnrow"><button class="ghost" data-act="pdf">Ladda ner som PDF till vården</button></div>`;
+  if(dbMode==='vecka')return `<div class="pagehead"><h1>Dagbok</h1></div>${dbSeg()}${weekGrid(day)}`;
   return `<div class="pagehead"><h1>Dagbok</h1></div>
-  ${weekStrip()}
+  ${dbSeg()}${weekStrip()}
   <div class="tl" aria-label="Dagens tidslinje">${tl}</div>
   ${jn.length?`<section><p class="eyebrow2">Fritt skrivet</p>${jn.map(n=>`<div class="jnote"><p>${esc(n.text)}</p><button data-jdel="${n.id}" aria-label="Ta bort anteckningen">Ta bort</button></div>`).join('')}</section>`:''}
   <div class="btnrow"><button class="ghost" data-act="pdf">Ladda ner som PDF till vården</button></div>`;
@@ -1764,12 +1806,17 @@ function pdfSheet(){
    <label class="switch"><span>Ta med Skäl till förändring</span><input type="checkbox" id="p-reasons" checked></label>
    <label class="switch"><span>Ta med det som är Bara för mig</span><input type="checkbox" id="p-priv"></label>
    <label class="switch"><span>Ta med exempelraderna</span><input type="checkbox" id="p-ex" ${S.entries.some(e=>e.example)&&!S.entries.some(e=>!e.example)?'checked':''}></label>
-   <button class="primary" id="p-go">Ladda ner PDF</button><p class="small muted" id="p-msg" role="status"></p>`,()=>{
+   <button class="primary" id="p-go">Ladda ner PDF</button><button class="ghost" id="p-share">Skicka som fil till vårdvyn</button><p class="small muted" id="p-msg" role="status"></p>`,()=>{
     const po=()=>({ex:$('#p-ex').checked,priv:$('#p-priv').checked,notes:$('#p-notes').checked,chain:$('#p-chain').checked});
     const prev=()=>{let f=$('#p-from').value||from,t=$('#p-to').value||to;if(f>t)[f,t]=[t,f];$('#p-prev').innerHTML=pdfPreview(f,t,$('#p-ex').checked,po());
       const n=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='none'&&($('#p-ex').checked||!e.example)).length,m=S.entries.filter(e=>e.date>=f&&e.date<=t&&shareOf(e)==='nothoughts').length;
       $('#p-priv-n').textContent=[n?`${n} ${n===1?'inlägg är':'inlägg är'} Bara för mig och följer inte med.`:'',m?`${m} ${m===1?'inlägg':'inlägg'} följer med utan tankar.`:''].filter(Boolean).join(' ')};
     prev();['p-from','p-to','p-ex','p-priv','p-notes','p-chain'].forEach(id=>$('#'+id).addEventListener('change',prev));
+    $('#p-share').addEventListener('click',async()=>{const msg=$('#p-msg');let f=$('#p-from').value,t=$('#p-to').value;if(!f||!t){msg.textContent='Välj ett datum i båda fälten.';return}if(f>t)[f,t]=[t,f];
+      S.settings.name=$('#p-name').value.trim();save();
+      const o={...po(),feel:$('#p-feel').checked,mood:$('#p-mood').checked,portion:$('#p-portion').checked};const sh=shareData(f,t,o);
+      if(!sh.entries.length&&!sh.checkins.length){msg.textContent='Det finns inget att dela mellan de datumen.';return}
+      try{msg.textContent=await saveFile(new Blob([JSON.stringify(sh)],{type:'application/json'}),`grostund-${f}_${t}.json`,'Filen')+' Behandlaren öppnar den på grostund.netlify.app/#vard.'}catch(e){msg.textContent='Det gick inte att spara filen här.'}});
     $('#p-go').addEventListener('click',async()=>{
       const msg=$('#p-msg'),btn=$('#p-go');
       let from=$('#p-from').value,to=$('#p-to').value;if(!from||!to){msg.textContent='Välj ett datum i båda fälten.';return}
@@ -2009,7 +2056,125 @@ function lensTo(x){const tb=$('#tabs'),L=tb&&tb.querySelector('.lens');if(!L)ret
   tb.addEventListener('contextmenu',ev=>ev.preventDefault());
   addEventListener('resize',()=>lensTo());
 })();
-render();
+/* ---------- Fas 2: dagsblad, veckan, delningsfil, vårdvy, plan från behandlaren, tom blankett ---------- */
+const WDL=['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+function dbSeg(){return `<div class="seg dbseg" role="tablist">${[['tl','Tidslinje'],['blad','Dagsblad'],['vecka','Veckan']].map(([k,l])=>`<button type="button" data-dbmode="${k}" aria-pressed="${dbMode===k}">${l}</button>`).join('')}</div>`}
+function sheetRows(d){
+  const l=entriesOn(d).map(e=>({e,t:e.time}));checkinsOn(d).forEach(c=>l.push({c,t:c.time}));l.sort((a,b)=>a.t.localeCompare(b.t));return l}
+function sheetHTML(d){
+  const dt=new Date(d+'T12:00:00'),dn=drinksOn(d),rows=sheetRows(d);
+  const tr=({e,c})=>{if(c)return `<tr class="mood"><td>${esc(c.time)}</td><td>Mående: ${esc(c.mood.toLowerCase())}</td><td></td><td></td><td></td><td>${esc(c.note||'')}</td></tr>`;
+    const what=e.skipped?`${esc(e.label||'Måltid')}: hoppade över måltiden`:`${e.outside?'<i>Utanför planen:</i> ':e.label?`<i>${esc(e.label)}:</i> `:''}${esc(e.what)}${e.portion||e.portionText?` <span class="pt">(${esc([portionTxt(e),e.portionText].filter(Boolean).join(', '))})</span>`:''}`;
+    const fl=[e.before!=null?'oro före '+e.before+'/5':'',e.after!=null?'efter '+e.after+'/5':''].filter(Boolean).join(', ');
+    const note=[e.note,chainText(e),fl?'('+fl+')':''].filter(Boolean).join(' ');
+    return `<tr class="${e.kind==='maltid'?'meal':''}${VARD?'':' ed'}" ${VARD?'':`data-edit="${e.id}"`}><td>${esc(e.time)}</td><td>${what}</td><td>${esc([e.place,e.company].filter(Boolean).join(', '))}</td><td class="c">${e.unplanned?'*':''}</td><td class="c">${esc((e.beh||[]).join(' '))}</td><td>${esc(note)}${!VARD&&shareOf(e)!=='all'?` <span class="chip priv">${shareOf(e)==='none'?LOCK+'Bara för mig':'Tankarna stannar här'}</span>`:''}</td></tr>`};
+  return `<div class="blad"><div class="blad-h"><span><b>Dag:</b> ${WDL[dt.getDay()]}</span><span><b>Datum:</b> ${d}</span>${dn?`<span><b>Dryck:</b> ${dn} glas</span>`:''}</div>
+    <div class="blad-s"><table><colgroup><col style="width:9%"><col style="width:27%"><col style="width:15%"><col style="width:5%"><col style="width:9%"><col style="width:35%"></colgroup>
+    <thead><tr><th>Kl</th><th>Konsumerad mat och dryck</th><th>Plats</th><th>*</th><th>K/L/M/V</th><th>Sammanhang och kommentarer</th></tr></thead>
+    <tbody>${rows.map(tr).join('')||'<tr><td colspan="6" class="empty">Inget loggat den här dagen.</td></tr>'}</tbody></table></div>
+    <p class="blad-l">* = hetsätning/överätning · K = kräkning · L = laxerande · M = motion · V = vätskedrivande</p></div>`;
+}
+function weekStart(d){const g=new Date(d+'T12:00:00').getDay();return addDays(d,-((g+6)%7))}
+function weekGrid(d){
+  const last=VARD?VARD.to:today(),en=d>last?last:d,st=addDays(en,-6),ds=Array.from({length:7},(_,i)=>addDays(st,i));
+  const head=`<tr><th>Dag</th>${S.plan.map(p=>`<th>${esc(p.n)}<small>${esc(p.t)}</small></th>`).join('')}<th>Utanför planen</th><th>*</th><th>K/L/M/V</th><th>Dryck</th><th>Mående</th></tr>`;
+  const row=x=>{if(x>last||(VARD&&x<VARD.from))return `<tr class="fut"><th>${WDL[new Date(x+'T12:00:00').getDay()].slice(0,3)} ${+x.slice(8)}</th>${'<td></td>'.repeat(S.plan.length+5)}</tr>`;
+    const {slots}=planStatus(x),l=entriesOn(x),out=l.filter(e=>e.outside),ck=checkinsOn(x);
+    const cell=s=>{const e=s.entry&&l.find(y=>y.id===s.entry);return e?(e.skipped?'<td class="sk">Hoppade över</td>':`<td class="ok"><b>${esc(e.time)}</b>${esc(e.what)}</td>`):'<td class="no">–</td>'};
+    const codes=[...new Set(l.flatMap(e=>e.beh||[]))].sort((a,b)=>'KLMV'.indexOf(a)-'KLMV'.indexOf(b)).join(' ');
+    return `<tr data-wk="${x}" tabindex="0"><th>${WDL[new Date(x+'T12:00:00').getDay()].slice(0,3)} ${+x.slice(8)}</th>${slots.map(cell).join('')}<td>${out.length?out.map(e=>`<b>${esc(e.time)}</b>${esc(e.what)}`).join('<br>'):''}</td><td class="c">${l.filter(e=>e.unplanned).length||''}</td><td class="c">${codes}</td><td class="c">${drinksOn(x)||''}</td><td>${esc(ck.map(c=>c.mood.toLowerCase()).join(', '))}</td></tr>`};
+  const canNext=en<last, canPrev=!VARD||st>VARD.from;
+  return `<div class="wkhead"><button class="wnav" data-wknav="-7" aria-label="Förra veckan" ${canPrev?'':'disabled'}>‹</button><b>${shortDate(st)} – ${shortDate(en)}</b><button class="wnav" data-wknav="7" aria-label="Nästa vecka" ${canNext?'':'disabled'}>›</button>
+    <button class="ghost sm" data-act="session">${document.body.classList.contains('session')?'Avsluta sessionsläge':'Sessionsläge'}</button></div>
+    <div class="wk-s"><table class="wk">${head}${ds.map(row).join('')}</table></div><p class="small muted">Tryck på en dag för att se dagsbladet.</p>`;
+}
+function isoWeek(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
+function shareData(from,to,o){
+  const opts={ex:o.ex,priv:o.priv,notes:o.notes,chain:o.chain};
+  const entries=S.entries.filter(e=>e.date>=from&&e.date<=to).map(e=>(opts.ex||!e.example)?pdfEntry(e,opts):null).filter(Boolean).map(e=>{const x={...e};delete x.photo;delete x.photoAfter;delete x.share;delete x.kcal;delete x.kcalSrc;delete x.example;
+    if(!o.feel){x.before=null;x.after=null;x.good=[];x.goodText=''}if(!o.portion){delete x.portion;delete x.portionText}return x});
+  const drinks={};for(let d=from;d<=to;d=addDays(d,1))if(drinksOn(d))drinks[d]={n:drinksOn(d)};
+  return {kind:'grostund-delning',v:1,created:new Date().toISOString(),name:S.settings.name||'',from,to,plan:S.plan,entries,checkins:o.mood?(S.checkins||[]).filter(c=>c.date>=from&&c.date<=to):[],drinks};
+}
+function openShare(o){
+  if(!o||o.kind!=='grostund-delning'||!Array.isArray(o.entries))throw new Error('fel');
+  S={entries:o.entries.map(e=>({good:[],goodText:'',beh:[],...e})),plan:Array.isArray(o.plan)?o.plan:[],checkins:o.checkins||[],drinks:o.drinks||{},journal:[],ladder:[],reasons:EMPTY_R(),reasonsExample:false,moods:{},tipsRead:[],settings:{onboarded:true,noticeHidden:true,name:o.name||''}};
+  VARD={name:o.name||'',from:o.from,to:o.to};day=o.to;vardTab='vecka';render();
+}
+function vVard(){
+  const head=`<header class="top"><div class="brand">${LOGO}</div><span class="pill">Vårdvy</span></header>`;
+  if(!VARD)return head+`<div class="pagehead"><h1>Vårdvy</h1></div><p class="muted">För behandlaren. Inget här sparas på enheten.</p>
+    <div class="vcards"><label class="card vcard" for="v-file"><h3>Öppna en delningsfil</h3><p class="small muted">Filen patienten skickat från sin PDF-vy.</p></label><input type="file" id="v-file" accept=".json,application/json" hidden>
+    <button class="card vcard" data-act="vPlan"><h3>Gör en måltidsplan</h3><p class="small muted">Du får en länk som patienten öppnar och godkänner.</p></button>
+    <button class="card vcard" data-act="vBlank"><h3>Tom blankett</h3><p class="small muted">Självobservation som PDF att skriva ut.</p></button></div><p class="small muted" id="v-msg" role="status"></p>`;
+  return head+`<div class="vbar"><span><b>${esc(VARD.name||'Patient')}</b> · ${VARD.from} – ${VARD.to}</span><button class="link-btn" data-act="vClose">Stäng filen</button></div>
+    <div class="seg dbseg">${[['vecka','Veckan'],['blad','Dagsblad']].map(([k,l])=>`<button type="button" data-vtab="${k}" aria-pressed="${vardTab===k}">${l}</button>`).join('')}</div>
+    ${vardTab==='vecka'?weekGrid(day):vardStrip()+sheetHTML(day)}`;
+}
+function vardStrip(){const ds=[];for(let d=VARD.from;d<=VARD.to&&ds.length<62;d=addDays(d,1))ds.push(d);
+  const WD=['sön','mån','tis','ons','tor','fre','lör'];
+  return `<div class="week vweek">${ds.map(d=>{const dt=new Date(d+'T12:00:00');return `<button data-day="${d}" aria-pressed="${d===day}"><small>${WD[dt.getDay()]}</small><b>${dt.getDate()}</b><i class="${entriesOn(d).length?'on':''}"></i></button>`}).join('')}</div>`}
+function vPlanSheet(){
+  const rows=(PENDING_PLAN&&PENDING_PLAN.plan)||DEFAULT.plan;
+  openSheet(`<header><h2>Måltidsplan</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+    <div class="planrows" id="vp-rows">${rows.map(p=>planRow(p.n,p.t)).join('')}</div>
+    <button class="dashbtn" type="button" data-vpadd>+ Lägg till en måltid</button>
+    <div class="field"><label for="vp-from">Från (valfritt)</label><input type="text" id="vp-from" placeholder="T.ex. Ata, mottagningen"></div>
+    <button class="primary" data-vplink>Skapa länk till patienten</button>
+    <div id="vp-out" hidden><div class="field"><label for="vp-url">Länk</label><textarea id="vp-url" class="grow" rows="2" readonly></textarea></div>
+      <div class="btnrow"><button class="ghost" data-vpcopy>Kopiera</button><button class="ghost" data-vpshare>Dela</button><button class="ghost" data-vpblank>Tom blankett med planen</button></div></div>`,sh=>{
+    const read=()=>[...sh.querySelectorAll('#vp-rows > div')].map(r=>({n:r.querySelector('[data-sn]').value.trim()||'Måltid',t:r.querySelector('[data-st]').value||'12:00'})).sort((a,b)=>a.t.localeCompare(b.t));
+    sh.addEventListener('click',async ev=>{const t=ev.target;
+      if(t.closest('[data-srm]')){t.closest('[data-srm]').parentNode.remove();return}
+      if(t.closest('[data-vpadd]')){$('#vp-rows').insertAdjacentHTML('beforeend',planRow('Måltid','12:00'));return}
+      if(t.closest('[data-vplink]')){const plan=read();if(!plan.length){toast('Lägg till minst en måltid.');return}
+        const url=location.origin+location.pathname+'#plan='+b64(JSON.stringify({v:1,plan,from:$('#vp-from').value.trim()}));
+        $('#vp-out').hidden=false;$('#vp-url').value=url;grow($('#vp-url'));return}
+      if(t.closest('[data-vpcopy]')){try{await navigator.clipboard.writeText($('#vp-url').value);toast('Länken är kopierad.')}catch(e){$('#vp-url').select();toast('Markerad. Kopiera den.')}return}
+      if(t.closest('[data-vpshare]')){try{await navigator.share({title:'Måltidsplan i Grostund',url:$('#vp-url').value})}catch(e){}return}
+      if(t.closest('[data-vpblank]')){blankForm(read());return}});
+  });
+}
+function planAcceptSheet(){const o=PENDING_PLAN;PENDING_PLAN=null;
+  openSheet(`<header><h2>Ny måltidsplan</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
+    <p class="muted">${o.from?esc(o.from)+' har':'Din behandlare har'} gjort en måltidsplan till dig.</p>
+    <div class="vplan">${o.plan.map(p=>`<div><span>${esc(p.n)}</span><time>${esc(p.t)}</time></div>`).join('')}</div>
+    <div class="btnrow"><button class="primary" data-pacc>Använd planen</button><button class="ghost" data-act="close">Behåll min plan</button></div>`,sh=>{
+    sh.querySelector('[data-pacc]').onclick=()=>{S.plan=o.plan.map(p=>({n:String(p.n).slice(0,40),t:/^\d\d:\d\d$/.test(p.t)?p.t:'12:00'}));S.settings.planFrom=o.from||'behandlaren';save();closeSheet();render();toast('Planen är sparad.')}});
+}
+function blankForm(plan){
+  if(!window.jspdf){toast('PDF-verktyget kunde inte laddas. Kontrollera internetanslutningen.');return}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+  const X=15,COLS=[['Kl',13],['Konsumerad\nmat och dryck',46],['Plats',28],['*',8],['K/L/M/V',19],['Sammanhang och kommentarer',66]],W=180,TOP=30,HEAD=16,BOTTOM=268,RH=11;
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Självobservation',105,16,{align:'center'});
+  doc.setFontSize(10.5);doc.text('Dag:',X,TOP-3);doc.text('Datum:',X+60,TOP-3);doc.setLineWidth(.2);doc.line(X+9,TOP-2.5,X+55,TOP-2.5);doc.line(X+73,TOP-2.5,X+120,TOP-2.5);
+  doc.setLineWidth(.35);doc.rect(X,TOP,W,HEAD);let x=X;doc.setFontSize(8.5);
+  COLS.forEach(([t,w])=>{const ls=t.split('\n');ls.forEach((ln,i)=>doc.text(ln,x+w/2,TOP+(HEAD-ls.length*3.4)/2+3+i*3.4,{align:'center'}));x+=w});
+  let y=TOP+HEAD;doc.setFont('helvetica','normal');doc.setFontSize(9);
+  const pl=(plan||[]).slice();
+  while(y+RH<=BOTTOM){const p=pl.shift();if(p){doc.text(p.t,X+1.5,y+5);doc.setTextColor(120);doc.text(p.n,X+COLS[0][1]+4,y+5);doc.setTextColor(20)}
+    doc.setDrawColor(190);doc.setLineWidth(.15);doc.line(X,y+RH,X+W,y+RH);doc.setDrawColor(30);y+=RH}
+  doc.setLineWidth(.35);doc.rect(X,TOP,W,y-TOP);x=X;COLS.forEach(([,w])=>{doc.line(x,TOP,x,y);x+=w});
+  doc.setFontSize(9.5);doc.text('* = Hetsätning/överätning   K = Kräkning   L = Laxerande   M = Motion   V = Vätskedrivande',X,BOTTOM+7);
+  doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Grostund. Upplägg enligt självobservation i KBT-E (Fairburn, 2008).',X,BOTTOM+13);
+  saveFile(doc.output('blob'),'sjalvobservation-tom.pdf').then(m=>toast(m)).catch(()=>toast('Det gick inte att spara filen här.'));
+}
+document.addEventListener('click',ev=>{const t=ev.target;
+  const m=t.closest('[data-dbmode]');if(m){dbMode=m.dataset.dbmode;render();return}
+  const vt=t.closest('[data-vtab]');if(vt){vardTab=vt.dataset.vtab;render();return}
+  const wk=t.closest('[data-wk]');if(wk){day=wk.dataset.wk;if(VARD)vardTab='blad';else dbMode='blad';document.body.classList.remove('session');render();toTop();return}
+  const wn=t.closest('[data-wknav]');if(wn){const L=VARD?VARD.to:today();day=addDays(day>L?L:day,+wn.dataset.wknav);const last=VARD?VARD.to:today();if(day>last)day=last;if(VARD&&addDays(day,-6)<VARD.from)day=addDays(VARD.from,6)>VARD.to?VARD.to:addDays(VARD.from,6);render();return}
+  const a=t.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+  if(act==='session'){document.body.classList.toggle('session');render();return}
+  if(act==='vPlan'){vPlanSheet();return}
+  if(act==='vBlank'){blankForm(null);return}
+  if(act==='vClose'){location.reload();return}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const wk=ev.target.closest&&ev.target.closest('[data-wk]');if(wk)wk.click()}});
+document.addEventListener('change',async ev=>{if(ev.target.id!=='v-file'||!ev.target.files[0])return;
+  try{openShare(JSON.parse(await ev.target.files[0].text()))}catch(e){const m=$('#v-msg');if(m)m.textContent='Filen gick inte att öppna. Be patienten skicka den igen från PDF-vyn.'}});
+
+render();if(PENDING_PLAN&&!VARDMODE)setTimeout(planAcceptSheet,300);
 try{const sm=sessionStorage.getItem('grostund.moved');if(sm!=null){sessionStorage.removeItem('grostund.moved');MOVED=+sm}}catch(e){}
 if(MOVED!=null)setTimeout(()=>toast(MOVED<0?'Flytten gick inte. Prova att spara en kopia som fil i stället.':`Klart. ${MOVED} loggar har flyttats hit.`,4500),300);
 })();
