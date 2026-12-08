@@ -2104,15 +2104,16 @@ function vPlanSheet(){
     <button class="dashbtn" type="button" data-vpadd>+ Lägg till en måltid</button>
     <div class="field"><label for="vp-from">Från (valfritt)</label><input type="text" id="vp-from" placeholder="T.ex. Ata, mottagningen"></div>
     <button class="primary" data-vplink>Skapa länk till patienten</button>
-    <div id="vp-out" hidden><div class="field"><label for="vp-url">Länk</label><textarea id="vp-url" class="grow" rows="2" readonly></textarea></div>
-      <div class="btnrow"><button class="ghost" data-vpcopy>Kopiera</button><button class="ghost" data-vpshare>Dela</button><button class="ghost" data-vpblank>Tom blankett med planen</button></div></div>`,sh=>{
+    <div id="vp-out" hidden><div class="field"><label for="vp-url">Länken är klar</label><input type="text" id="vp-url" readonly></div>
+      <div class="btnrow"><button class="ghost" data-vpcopy>Kopiera</button><button class="ghost" data-vpshare>Dela</button></div>
+      <button class="link-btn" data-vpblank>Blankett med planens tider (PDF)</button></div>`,sh=>{
     const read=()=>[...sh.querySelectorAll('#vp-rows > div')].map(r=>({n:r.querySelector('[data-sn]').value.trim()||'Måltid',t:r.querySelector('[data-st]').value||'12:00'})).sort((a,b)=>a.t.localeCompare(b.t));
     sh.addEventListener('click',async ev=>{const t=ev.target;
       if(t.closest('[data-srm]')){t.closest('[data-srm]').parentNode.remove();return}
       if(t.closest('[data-vpadd]')){$('#vp-rows').insertAdjacentHTML('beforeend',planRow('Måltid','12:00'));return}
       if(t.closest('[data-vplink]')){const plan=read();if(!plan.length){toast('Lägg till minst en måltid.');return}
         const url=location.origin+location.pathname+'#plan='+b64(JSON.stringify({v:1,plan,from:$('#vp-from').value.trim()}));
-        $('#vp-out').hidden=false;$('#vp-url').value=url;grow($('#vp-url'));return}
+        $('#vp-out').hidden=false;$('#vp-url').value=url;$('#vp-out').scrollIntoView({block:'nearest'});return}
       if(t.closest('[data-vpcopy]')){try{await navigator.clipboard.writeText($('#vp-url').value);toast('Länken är kopierad.')}catch(e){$('#vp-url').select();toast('Markerad. Kopiera den.')}return}
       if(t.closest('[data-vpshare]')){try{await navigator.share({title:'Måltidsplan i Grostund',url:$('#vp-url').value})}catch(e){}return}
       if(t.closest('[data-vpblank]')){blankForm(read());return}});
