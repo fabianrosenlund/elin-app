@@ -165,7 +165,25 @@ body.session #app{max-width:none}body.session table.wk{font-size:1rem}body.sessi
 body.vard nav.tabs{display:none}body.vard #scroller{padding-bottom:24px}
 .vcards{display:grid;gap:12px;margin-top:14px}.vcard{text-align:left;cursor:pointer;display:block;width:100%;border:0;font:inherit;color:inherit}.vcard h3{margin:0 0 4px}
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 14px;margin:6px 0 14px;font-size:.92rem}
-.vweek{overflow-x:auto}
+body.vard #app{max-width:1240px}
+.vbar{flex-wrap:wrap}.vbar .dbseg{margin:0}.vwho{display:flex;flex-direction:column;line-height:1.25}.vwho span{font-size:.85rem;color:var(--muted)}
+.vdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.vdays button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--surface);border:1.5px solid transparent;border-radius:14px;padding:8px 12px;min-width:74px;text-align:left}
+.vdays button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}.vdays small{color:var(--muted);font-size:.75rem}.vdays span{font-size:.78rem;color:var(--muted)}.vdays em{color:var(--warm);font-style:normal;font-weight:700}
+.vsplit{display:flex;flex-direction:column;gap:12px}
+@media(min-width:760px){
+ body.vard .vcards{grid-template-columns:repeat(3,1fr)}
+ body.vard .vbar{padding:12px 18px}body.vard .vbar .ghost.sm{padding:8px 16px}
+ body.vard .blad{padding:24px 26px 16px}body.vard .blad table{font-size:.95rem}body.vard .blad td,body.vard .blad th{padding:9px 8px}
+ body.vard table.wk{font-size:.95rem}body.vard .wk th,body.vard .wk td{padding:12px 10px}
+ body.vard .blad td:first-child{white-space:nowrap}
+}
+@media(min-width:1024px){
+ body.vard .vsplit{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:start}
+ body.vard .vdays{flex-direction:column;overflow:visible;position:sticky;top:12px}
+ body.vard .vdays button{width:100%;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0}
+ body.vard .vdays small{width:100%}
+}
 .vplan{display:grid;gap:6px;margin:6px 0 14px}.vplan div{display:flex;justify-content:space-between;background:var(--surface);border-radius:10px;padding:10px 14px}.vplan time{color:var(--muted)}
 .chip.ex{border:1px dashed var(--muted);background:none}
 .empty{padding:24px 18px;text-align:center;color:var(--muted)}
@@ -917,7 +935,7 @@ PH.migrate();
 /* ---------- Claude (background estimates) ---------- */
 const ON_CLAUDE=!!(window.claude&&window.claude.use);
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-(function(){const sp=document.getElementById('splash');if(!sp)return;
+(function(){const sp=document.getElementById('splash');if(!sp)return;if(/^#vard/.test(location.hash)){sp.remove();return}
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let done=false,timer,raf;
   const go=()=>{if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);sp.classList.add('out');setTimeout(()=>sp.remove(),550)};
   sp.addEventListener('click',go);timer=setTimeout(go,6000);
@@ -2085,13 +2103,14 @@ function vVard(){
     <div class="vcards"><label class="card vcard" for="v-file"><h3>Öppna en delningsfil</h3><p class="small muted">Filen patienten skickat från sin PDF-vy.</p></label><input type="file" id="v-file" accept=".json,application/json" hidden>
     <button class="card vcard" data-act="vPlan"><h3>Gör en måltidsplan</h3><p class="small muted">Du får en länk som patienten öppnar och godkänner.</p></button>
     <button class="card vcard" data-act="vBlank"><h3>Tom blankett</h3><p class="small muted">Självobservation som PDF att skriva ut.</p></button></div><p class="small muted" id="v-msg" role="status"></p>`;
-  return head+`<div class="vbar"><span><b>${esc(VARD.name||'Patient')}</b> · ${VARD.from} – ${VARD.to}</span><button class="link-btn" data-act="vClose">Stäng filen</button></div>
+  return head+`<div class="vbar"><span class="vwho"><b>${esc(VARD.name||'Patient')}</b><span>${shortDate(VARD.from)} – ${shortDate(VARD.to)}</span></span>
     <div class="seg dbseg">${[['vecka','Veckan'],['blad','Dagsblad']].map(([k,l])=>`<button type="button" data-vtab="${k}" aria-pressed="${vardTab===k}">${l}</button>`).join('')}</div>
-    ${vardTab==='vecka'?weekGrid(day):vardStrip()+sheetHTML(day)}`;
+    <button class="ghost sm" data-act="vClose">Stäng filen</button></div>
+    ${vardTab==='vecka'?weekGrid(day):`<div class="vsplit">${vardStrip()}<div>${sheetHTML(day)}</div></div>`}`;
 }
 function vardStrip(){const ds=[];for(let d=VARD.from;d<=VARD.to&&ds.length<62;d=addDays(d,1))ds.push(d);
   const WD=['sön','mån','tis','ons','tor','fre','lör'];
-  return `<div class="week vweek">${ds.map(d=>{const dt=new Date(d+'T12:00:00');return `<button data-day="${d}" aria-pressed="${d===day}"><small>${WD[dt.getDay()]}</small><b>${dt.getDate()}</b><i class="${entriesOn(d).length?'on':''}"></i></button>`}).join('')}</div>`}
+  return `<div class="vdays" role="list">${ds.map(d=>{const dt=new Date(d+'T12:00:00'),l=entriesOn(d),st=planStatus(d),fl=l.some(e=>e.unplanned||(e.beh||[]).length);return `<button data-day="${d}" aria-pressed="${d===day}"><small>${WD[dt.getDay()]}</small><b>${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}</b><span>${st.slots.length?st.done+'/'+st.slots.length:l.length||''}${fl?' <em>*</em>':''}</span></button>`}).join('')}</div>`}
 function vPlanSheet(){
   const rows=(PENDING_PLAN&&PENDING_PLAN.plan)||DEFAULT.plan;
   openSheet(`<header><h2>Måltidsplan</h2><button class="x" data-act="close" aria-label="Stäng">×</button></header>
