@@ -188,6 +188,14 @@ body.vard #app{max-width:none;padding:0;gap:0}body.vard #scroller{padding:0!impo
 .vnav .cur,.vnav button:hover,.vnav label:hover{background:rgba(242,243,235,.1);font-weight:700}.vnav i{width:7px;height:7px;border-radius:50%;background:#9DBB8E}
 .vnav button:focus-visible,.vnav label:focus-visible{outline:2px solid #9DBB8E}
 .vsub{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(242,243,235,.55);font-weight:700;margin:20px 14px 4px}
+.vq{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;font-size:.95rem}
+.vqs{background:rgba(242,243,235,.08);border-color:rgba(242,243,235,.16);color:#F2F3EB;margin:2px 0 6px;padding:9px 12px;font-size:.88rem;width:auto}.vqs::placeholder{color:rgba(242,243,235,.5)}
+.vplst{overflow:auto;min-height:0;flex:1 1 auto;margin-bottom:10px}.vplst button{padding:8px 14px}.vplst span{display:flex;flex-direction:column;gap:1px}.vplst small{font-size:.72rem;color:rgba(242,243,235,.55);font-weight:400}.vnav i.w{background:#E58D73}
+.vn{font-size:.75rem;background:rgba(242,243,235,.14);border-radius:999px;padding:1px 8px;font-weight:700}
+.vfind{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.vfind .vq{flex:1 1 260px;max-width:420px}
+.vbtn{background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:.92rem}
+.vplist tbody tr{cursor:pointer}.vplist tbody tr:hover td{background:var(--bg)}.vplist td{vertical-align:middle;white-space:nowrap}.vplist td:first-child,.vplist td:nth-child(2){width:auto}.vplist td:first-child{width:28%}.vpn{display:flex;align-items:center;gap:10px}.vpn i{width:8px;height:8px;border-radius:50%;flex:none}.vpn i.w{background:var(--warm)}.vplst [hidden],.vplist [hidden]{display:none!important}.vgo{color:var(--muted);text-align:right;font-size:1.2rem}
+.vpbar{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line);margin-right:8px;vertical-align:middle;overflow:hidden}.vpbar i{display:block;height:100%;background:var(--accent)}
 .vfoot{margin-top:auto;font-size:.76rem;color:rgba(242,243,235,.55);padding:0 14px;line-height:1.45}
 .vmain{padding:30px 34px 40px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.vhead h1{margin:0;font-size:2rem}.vhead p{margin:4px 0 0}
@@ -197,7 +205,7 @@ body.vard #app{max-width:none;padding:0;gap:0}body.vard #scroller{padding:0!impo
 .vtabs button{background:none;border:0;border-radius:999px;padding:9px 18px;font-weight:700;color:var(--muted);font-size:.95rem}.vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .vdate{display:flex;align-items:center;gap:6px}.vdate button{background:none;border:0;font-size:1.2rem;padding:4px 10px;color:var(--ink)}.vdate button:disabled{opacity:.25}
 .vcard{background:var(--surface);border-radius:20px;padding:20px 22px;border:0;text-align:left;font:inherit;color:inherit}.vcard h3{margin:0 0 12px;font-size:1.05rem}
-.vgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,26vw,330px);gap:18px;align-items:start}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25vw,320px);gap:18px;align-items:start}
 .vtable{padding:8px 18px}.vtable table{width:100%;border-collapse:collapse;font-size:.92rem}
 .vtable th{text-align:left;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 8px;border-bottom:1px solid var(--line)}
 .vtable td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}.vtable tr:last-child td{border-bottom:0}
@@ -208,6 +216,11 @@ body.vard #app{max-width:none;padding:0;gap:0}body.vard #scroller{padding:0!impo
 .vtable td:last-child{white-space:nowrap}.vdots{display:inline-flex;gap:2px;vertical-align:middle}.vdots i{width:9px;height:9px;border-radius:2px;background:var(--line)}.vdots i.on{background:var(--accent)}.varr{margin:0 7px;color:var(--muted)}
 .vleft{display:flex;flex-direction:column;gap:18px;min-width:0}.vright{display:flex;flex-direction:column;gap:14px}.vkpi{display:grid;grid-template-columns:1fr 1fr;gap:14px}.vkpi .vcard{padding:16px 18px}.vkpi small{color:var(--muted);font-size:.82rem}.vkpi b{display:block;font-size:1.45rem;margin-top:4px}
 .vkpi .warm{background:color-mix(in srgb,var(--warm) 15%,var(--surface))}
+.vsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.vsum>div{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}.vsum small{color:var(--muted);font-size:.8rem}.vsum b{font-size:1.5rem;line-height:1.2;white-space:nowrap}.vsum span{color:var(--muted);font-size:.78rem}.vsum .warm{background:color-mix(in srgb,var(--warm) 15%,var(--surface))}
+.vdayhead{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px 0 6px}.vdayhead h2{margin:0;font-size:1.15rem;min-width:11ch;text-align:center}.vdayhead .vdate{margin-left:-10px}
+.vfacts{display:flex;flex-wrap:wrap;gap:6px}.vfacts span{background:var(--bg);border-radius:999px;padding:4px 11px;font-size:.8rem;color:var(--muted)}.vfacts b{color:var(--ink)}.vfacts .w{background:color-mix(in srgb,var(--warm) 15%,var(--surface));color:var(--warm)}.vfacts .w b{color:var(--warm)}
+.vwhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}.vwhead h3{margin:0}.vwhead .vleg{margin:0}
+.vweek{padding:16px 20px}.vweek .vc{height:16px}.vwords{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
 .vwords blockquote{margin:0 0 14px;border-left:3px solid var(--accent);padding:2px 0 2px 14px;line-height:1.45}.vwords blockquote small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
 .vweek table{width:100%;border-collapse:separate;border-spacing:5px 5px;font-size:.85rem}.vweek th{font-weight:400;color:var(--muted);text-align:left;white-space:nowrap;padding-right:8px}.vweek thead th{text-align:center;font-weight:700;color:var(--ink)}
 .vweek thead button{all:unset;cursor:pointer;padding:2px 8px;border-radius:8px}.vweek thead th.cur button{background:var(--ink);color:var(--bg)}
@@ -217,8 +230,9 @@ body.vard #app{max-width:none;padding:0;gap:0}body.vard #scroller{padding:0!impo
 .vquad{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vquad .change{background:var(--soft)}.vquad ul{margin:0;padding-left:18px;line-height:1.6}
 body.vard .blad{max-width:1100px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vside{background:#16211A}}:root[data-theme=dark] .vside{background:#16211A}
-@media(max-width:1000px){.vgrid{grid-template-columns:1fr}.vright{display:grid;grid-template-columns:1fr 1fr}}
-@media(max-width:900px){.vapp{grid-template-columns:1fr}.vside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px}.vlogo{margin:0 10px 0 0;flex-direction:row;gap:8px}.vlogo svg{width:96px}.vsub,.vfoot{display:none}.vnav{flex-direction:row;flex-wrap:wrap}.vmain{padding:20px 16px}.vstart,.vquad,.vright{grid-template-columns:1fr}.vhead{flex-direction:column}}
+@media(max-width:1240px){.vsum{gap:10px}.vsum>div{padding:12px 14px}.vsum b{font-size:1.22rem}}@media(max-width:700px){.vsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.vgrid{grid-template-columns:1fr}.vwords{position:static;max-height:none}}
+@media(max-width:900px){.vplst,.vqs,.vside .vnone{display:none!important}.vapp{grid-template-columns:1fr}.vside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px}.vlogo{margin:0 10px 0 0;flex-direction:row;gap:8px}.vlogo svg{width:96px}.vsub,.vfoot{display:none}.vnav{flex-direction:row;flex-wrap:wrap}.vmain{padding:20px 16px}.vstart,.vquad,.vright{grid-template-columns:1fr}.vhead{flex-direction:column}}
 .vbar{flex-wrap:wrap}.vbar .dbseg{margin:0}.vwho{display:flex;flex-direction:column;line-height:1.25}.vwho span{font-size:.85rem;color:var(--muted)}
 .vdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .vdays button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--surface);border:1.5px solid transparent;border-radius:14px;padding:8px 12px;min-width:74px;text-align:left}
@@ -2148,7 +2162,7 @@ function shareData(from,to,o){
   const drinks={};for(let d=from;d<=to;d=addDays(d,1))if(drinksOn(d))drinks[d]={n:drinksOn(d)};
   return {kind:'grostund-delning',v:1,created:new Date().toISOString(),name:S.settings.name||'',from,to,plan:S.plan,entries,checkins:o.mood?(S.checkins||[]).filter(c=>c.date>=from&&c.date<=to):[],drinks,...(o.reasons&&!S.reasonsExample&&Object.values(S.reasons).some(a=>a.length)?{reasons:S.reasons}:{})};
 }
-let VFILES=[],VCUR=-1;
+let VFILES=[],VCUR=-1,VPAGE=null,VSORT='upp';
 function loadShare(o){
   S={entries:o.entries.map(e=>({good:[],goodText:'',beh:[],...e})),plan:Array.isArray(o.plan)?o.plan:[],checkins:o.checkins||[],drinks:o.drinks||{},journal:[],ladder:[],reasons:Object.assign(EMPTY_R(),o.reasons||{}),reasonsExample:false,moods:{},tipsRead:[],settings:{onboarded:true,noticeHidden:true,name:o.name||''}};
   VARD={name:o.name||'',from:o.from,to:o.to,created:o.created||'',hasReasons:!!o.reasons};
@@ -2156,17 +2170,32 @@ function loadShare(o){
 function openShare(o){
   if(!o||o.kind!=='grostund-delning'||!Array.isArray(o.entries))throw new Error('fel');
   const i=VFILES.findIndex(f=>f.name===o.name&&f.from===o.from&&f.to===o.to);if(i>=0)VFILES[i]=o;else VFILES.push(o);
-  VCUR=i>=0?i:VFILES.length-1;loadShare(o);day=o.to;vardTab='dag';render();
+  VCUR=i>=0?i:VFILES.length-1;loadShare(o);day=o.to;vardTab='dag';VPAGE=null;render();
+}
+function fileStats(o){if(o._st)return o._st;const s0=S,v0=VARD;loadShare(o);
+  let tot=0,done=0,out=0,star=0,recent=0,lastLog='';const r0=addDays(o.to,-2);
+  for(let d=o.from;d<=o.to;d=addDays(d,1)){const st=planStatus(d);tot+=st.slots.length;done+=st.done;entriesOn(d).forEach(e=>{if(e.outside)out++;const f=e.unplanned||(e.beh||[]).length;if(f)star++;if(d>=r0&&(f||e.outside))recent++;if(!e.skipped&&d+e.time>lastLog)lastLog=d+e.time})}
+  S=s0;VARD=v0;return o._st={pct:tot?Math.round(done/tot*100):null,out,star,recent,lastLog};
+}
+const vName=(f,i)=>f.name||'Patient '+(i+1);
+function vSorted(){return VFILES.map((f,i)=>({f,i,st:fileStats(f)})).sort((a,b)=>VSORT==='namn'?vName(a.f,a.i).localeCompare(vName(b.f,b.i),'sv'):VSORT==='senast'?(b.f.created||'').localeCompare(a.f.created||''):(b.st.recent-a.st.recent)||(b.st.out-a.st.out)||((a.st.pct??101)-(b.st.pct??101)))}
+function vPatients(){const L=vSorted(),n=L.filter(x=>x.st.recent).length;
+  const sorts=[['upp','Behöver uppmärksamhet'],['senast','Senast delad'],['namn','Namn']];
+  return `<header class="vhead"><div><h1>Patienter</h1><p class="mut">${L.length} öppnade${n?' · '+n+' med svåra stunder de senaste tre dagarna':''}</p></div><label class="vbtn" for="v-file">Öppna fler filer</label></header>
+    <div class="vfind"><input type="search" class="vq" id="v-q2" placeholder="Sök patient" autocomplete="off" aria-label="Sök patient"><div class="vtabs"><div>${sorts.map(([k,l])=>`<button data-vsort="${k}" aria-pressed="${VSORT===k}">${l}</button>`).join('')}</div></div></div>
+    <div class="vcard vtable vplist"><table><thead><tr><th>Patient</th><th>Period</th><th>Enligt planen</th><th>Utanför planen</th><th>Senast loggat</th><th></th></tr></thead><tbody>
+    ${L.map(({f,i,st})=>`<tr data-vpat="${i}" data-vname="${esc(vName(f,i).toLowerCase())}" tabindex="0"><td><b class="vpn">${st.recent?'<i class="w" title="Svåra stunder de senaste tre dagarna"></i>':'<i></i>'}${esc(vName(f,i))}</b></td><td>${shortDate(f.from)} – ${shortDate(f.to)}</td><td>${st.pct==null?'–':`<span class="vpbar"><i style="width:${st.pct}%"></i></span>${st.pct} %`}</td><td>${st.out?`<b>${st.out}</b>${st.star?` <span class="mut">· ${st.star} med *</span>`:''}`:'<span class="mut">0</span>'}</td><td>${st.lastLog?shortDate(st.lastLog.slice(0,10))+' '+st.lastLog.slice(10):'–'}</td><td class="vgo">›</td></tr>`).join('')}
+    </tbody></table><p class="mut vnone" hidden>Ingen patient matchar sökningen.</p></div>`;
 }
 const VCHECK='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const vdots=n=>n==null?'':`<span class="vdots">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 const longDate=d=>{const t=new Date(d+'T12:00:00');return WDL[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};
 function vSide(){
   return `<aside class="vside"><div class="vlogo">${LOGO}<span>För vården</span></div>
-    <nav class="vnav"><label for="v-file" class="${VCUR<0?'cur':''}" tabindex="0">Öppna delningsfil</label><button data-act="vPlan">Gör en måltidsplan</button><button data-act="vBlank">Tom blankett</button></nav>
-    ${VFILES.length?`<p class="vsub">Öppnade nu</p><nav class="vnav">${VFILES.map((f,i)=>`<button data-vpat="${i}" class="${i===VCUR?'cur':''}">${esc(f.name||'Patient '+(i+1))}<i></i></button>`).join('')}</nav>`:''}
+    <nav class="vnav"><label for="v-file" class="${VCUR<0&&!VPAGE?'cur':''}" tabindex="0">Öppna delningsfil</label>${VFILES.length>1?`<button data-act="vList" class="${VPAGE==='list'?'cur':''}">Alla patienter <span class="vn">${VFILES.length}</span></button>`:''}<button data-act="vPlan">Gör en måltidsplan</button><button data-act="vBlank">Tom blankett</button></nav>
+    ${VFILES.length?`<p class="vsub">Patienter</p><input type="search" class="vq vqs" id="v-q" placeholder="Sök  /" autocomplete="off" aria-label="Sök patient"><nav class="vnav vplst">${vSorted().map(({f,i,st})=>`<button data-vpat="${i}" data-vname="${esc(vName(f,i).toLowerCase())}" class="${i===VCUR&&!VPAGE?'cur':''}"><span>${esc(vName(f,i))}<small>${st.pct==null?'':st.pct+' % · '}${shortDate(f.to)}</small></span>${st.recent?'<i class="w" title="Svåra stunder de senaste tre dagarna"></i>':''}</button>`).join('')}</nav><p class="vnone vsub" hidden>Ingen träff</p>`:''}
     <p class="vfoot">Läsvy. Inget sparas på den här enheten. Stänger du fliken försvinner filerna.</p>
-    <input type="file" id="v-file" accept=".json,application/json" hidden></aside>`;
+    <input type="file" id="v-file" accept=".json,application/json" multiple hidden></aside>`;
 }
 function vDay(d){
   const l=entriesOn(d),{slots,done}=planStatus(d),used=new Set(slots.map(s=>s.entry).filter(Boolean));
@@ -2179,24 +2208,35 @@ function vDay(d){
     if(e&&!e.skipped)rows.push({t:s.t,h:`<tr><td><b>${esc(s.t)}</b><small>${esc(e.time)}</small></td><td><span class="vst ok">${VCHECK}</span></td><td>${esc(e.what)}${chips(e)}</td><td>${stund(e)}</td><td>${oro(e)}</td></tr>`});
     else if(e)rows.push({t:s.t,h:`<tr class="skip"><td><b>${esc(s.t)}</b><small>Hoppades över</small></td><td><span class="vst"></span></td><td class="mut">${esc(s.n)} blev inte av</td><td></td><td></td></tr>`});
     else{const later=cDay===d&&s.t>cHM;rows.push({t:s.t,h:`<tr class="${later?'later':'miss'}"><td><b>${esc(s.t)}</b><small>${esc(s.n)}</small></td><td><span class="vst"></span></td><td class="mut">${later?'Senare den dagen':'Inte loggad'}</td><td></td><td></td></tr>`})}});
-  l.filter(e=>!used.has(e.id)).forEach(e=>rows.push({t:e.time,h:`<tr class="${e.outside?'out':''}"><td><b>${esc(e.time)}</b><small>${e.outside?'Utanför planen':esc(e.label||'')}</small></td><td><span class="vst ${e.outside?'plus':'ok'}">${e.outside?'+':VCHECK}</span></td><td>${esc(e.what)}${chips(e)}</td><td>${stund(e)}</td><td>${oro(e)}</td></tr>`}));
+  l.filter(e=>!used.has(e.id)).forEach(e=>rows.push({t:e.time,h:`<tr class="${e.outside?'out':''}"><td><b>${esc(e.time)}</b><small>${e.outside?'Utanför':esc(e.label||'')}</small></td><td><span class="vst ${e.outside?'plus':'ok'}">${e.outside?'+':VCHECK}</span></td><td>${esc(e.what)}${chips(e)}</td><td>${stund(e)}</td><td>${oro(e)}</td></tr>`}));
   rows.sort((a,b)=>a.t.localeCompare(b.t));
   const out=l.filter(e=>e.outside).length,dn=drinksOn(d);
   const fa=l.filter(e=>e.before!=null&&e.after!=null),diff=fa.length?fa.reduce((s,e)=>s+e.after-e.before,0)/fa.length:null;
   const words=[...l.filter(e=>e.note||e.chain).map(e=>({t:e.time,txt:[e.note,chainText(e)].filter(Boolean).join(' '),lbl:(e.outside?'Utanför planen':e.label||'')+' '+e.time})),...checkinsOn(d).filter(c=>c.note).map(c=>({t:c.time,txt:c.note,lbl:'Mående: '+c.mood.toLowerCase()+' '+c.time}))].sort((a,b)=>a.t.localeCompare(b.t));
-  return `<div class="vgrid"><div class="vleft"><div class="vcard vtable"><table><thead><tr><th>Plan</th><th></th><th>Vad</th><th>Stunden</th><th>Oro före / efter</th></tr></thead><tbody>${rows.map(r=>r.h).join('')||'<tr><td colspan="5" class="mut">Ingen måltidsplan och inget loggat.</td></tr>'}</tbody></table></div>${vWeekStrip(d)}</div>
-    <div class="vright"><div class="vkpi"><div class="vcard"><small>Enligt planen</small><b>${done} av ${slots.length}</b></div><div class="vcard ${out?'warm':''}"><small>Utanför planen</small><b>${out?out+(out===1?' gång':' gånger'):'Ingen'}</b></div>
-      <div class="vcard"><small>Dryck</small><b>${dn?dn+' glas':'–'}</b></div><div class="vcard"><small>Oro efter maten</small><b>${diff==null?'–':diff<-0.3?'Lägre':diff>0.3?'Högre':'Samma'}</b></div></div>
-      <div class="vcard vwords"><h3>Med egna ord</h3>${words.length?words.map(w=>`<blockquote>${esc(w.txt)}<small>${esc(w.lbl)}</small></blockquote>`).join(''):'<p class="mut">Inget skrivet den här dagen.</p>'}</div></div></div>`;
+  const skip=slots.filter(x=>x.skipped).length,first=day<=VARD.from,last=day>=VARD.to;
+  const facts=[`<span><b>${done}</b> av ${slots.length} enligt planen</span>`,skip?`<span><b>${skip}</b> hoppade över</span>`:'',out?`<span class="w"><b>${out}</b> utanför planen</span>`:'',dn?`<span><b>${dn}</b> glas dryck</span>`:'',diff!=null?`<span>Oro efter maten <b>${diff<-0.3?'lägre':diff>0.3?'högre':'samma'}</b></span>`:''].filter(Boolean).join('');
+  return `${vWeekStrip(d)}<div class="vgrid"><div class="vcard vtable"><div class="vdayhead"><div class="vdate"><button data-vdnav="-1" ${first?'disabled':''} aria-label="Föregående dag">‹</button><h2>${longDate(d)}</h2><button data-vdnav="1" ${last?'disabled':''} aria-label="Nästa dag">›</button></div><div class="vfacts">${facts}</div></div>
+    <table><thead><tr><th>Plan</th><th></th><th>Vad</th><th>Stunden</th><th>Oro före / efter</th></tr></thead><tbody>${rows.map(r=>r.h).join('')||'<tr><td colspan="5" class="mut">Ingen måltidsplan och inget loggat.</td></tr>'}</tbody></table></div>
+    <div class="vcard vwords"><h3>Med egna ord</h3>${words.length?words.map(w=>`<blockquote>${esc(w.txt)}<small>${esc(w.lbl)}</small></blockquote>`).join(''):'<p class="mut">Inget skrivet den här dagen.</p>'}</div></div>`;
 }
 function vWeekStrip(d){
-  const en=d,ds=Array.from({length:7},(_,i)=>addDays(en,i-6)).filter(x=>x>=VARD.from);
+  const en=[VARD.to,d>addDays(VARD.from,6)?d:addDays(VARD.from,6)].sort()[0],ds=Array.from({length:7},(_,i)=>addDays(en,i-6)).filter(x=>x>=VARD.from);
   const WD=['sön','mån','tis','ons','tor','fre','lör'];
   const st=ds.map(x=>({x,p:planStatus(x),l:entriesOn(x)}));
   const cell=(s,i)=>{const sl=s.p.slots[i];if(!sl)return '<td></td>';return `<td><span class="vc ${sl.done?'ok':sl.skipped?'skip':'miss'}"></span></td>`};
-  return `<div class="vcard vweek"><h3>Veckan</h3><table><thead><tr><th></th>${st.map(s=>`<th class="${s.x===d?'cur':''}"><button data-vday="${s.x}">${WD[new Date(s.x+'T12:00:00').getDay()]} ${+s.x.slice(8)}</button></th>`).join('')}</tr></thead>
-    <tbody>${S.plan.map((p,i)=>`<tr><th>${esc(p.n)}</th>${st.map(s=>cell(s,i)).join('')}</tr>`).join('')}<tr><th>Utanför</th>${st.map(s=>`<td>${s.l.some(e=>e.outside)?'<span class="vc out"></span>':''}</td>`).join('')}</tr></tbody></table>
-    <p class="vleg"><span><i class="vc ok"></i>Enligt planen</span><span><i class="vc miss"></i>Inte loggad</span><span><i class="vc skip"></i>Hoppades över</span><span><i class="vc out"></i>Utanför planen</span></p></div>`;
+  return `<div class="vcard vweek"><div class="vwhead"><h3>Översikt</h3><p class="vleg"><span><i class="vc ok"></i>Enligt planen</span><span><i class="vc miss"></i>Inte loggad</span><span><i class="vc skip"></i>Hoppades över</span><span><i class="vc out"></i>Utanför planen</span></p></div><table><thead><tr><th></th>${st.map(s=>`<th class="${s.x===d?'cur':''}"><button data-vday="${s.x}">${WD[new Date(s.x+'T12:00:00').getDay()]} ${+s.x.slice(8)}</button></th>`).join('')}</tr></thead>
+    <tbody>${S.plan.map((p,i)=>`<tr><th>${esc(p.n)}</th>${st.map(s=>cell(s,i)).join('')}</tr>`).join('')}<tr><th>Utanför</th>${st.map(s=>`<td>${s.l.some(e=>e.outside)?'<span class="vc out"></span>':''}</td>`).join('')}</tr></tbody></table></div>`;
+}
+function vSummary(){
+  let tot=0,done=0,skip=0,out=0,star=0,dr=0,nd=0,b=0,a=0,nf=0;
+  for(let d=VARD.from;d<=VARD.to;d=addDays(d,1)){nd++;const st=planStatus(d);tot+=st.slots.length;done+=st.done;skip+=st.slots.filter(x=>x.skipped).length;
+    entriesOn(d).forEach(e=>{if(e.outside)out++;if(e.unplanned||(e.beh||[]).length)star++;if(e.before!=null&&e.after!=null){b+=e.before;a+=e.after;nf++}});dr+=drinksOn(d)}
+  const f=x=>x.toFixed(1).replace('.',',');
+  return `<div class="vsum"><div><small>Enligt planen</small><b>${tot?Math.round(done/tot*100)+' %':'–'}</b><span>${done} av ${tot} måltider</span></div>
+    <div><small>Hoppade över</small><b>${skip}</b><span>måltider</span></div>
+    <div class="${out?'warm':''}"><small>Utanför planen</small><b>${out}</b><span>${star?star+' med * eller K/L/M/V':'gånger'}</span></div>
+    <div><small>Oro före → efter</small><b>${nf?f(b/nf)+' → '+f(a/nf):'–'}</b><span>snitt, skala 1–5</span></div>
+    <div><small>Dryck</small><b>${nd?f(dr/nd):'–'}</b><span>glas per dag</span></div></div>`;
 }
 function vReasons(){
   if(!VARD.hasReasons)return `<div class="vcard"><p class="mut">Patienten har inte delat Skäl till förändring i den här filen.</p></div>`;
@@ -2204,21 +2244,24 @@ function vReasons(){
 }
 function vVard(){
   let main;
-  if(!VARD)main=`<header class="vhead"><div><h1>Vårdvy</h1><p class="mut">Öppna filen som patienten skickat från Grostund.</p></div></header>
+  if(VPAGE==='list')main=vPatients();
+  else if(!VARD)main=`<header class="vhead"><div><h1>Vårdvy</h1><p class="mut">Öppna filen som patienten skickat från Grostund.</p></div></header>
     <div class="vstart"><label class="vcard vbig" for="v-file"><b>Öppna delningsfil</b><span class="mut">Patienten skickar den från sin PDF-vy, via mejl eller USB.</span></label>
     <button class="vcard vbig" data-act="vPlan"><b>Gör en måltidsplan</b><span class="mut">Du får en länk. Patienten öppnar den och godkänner planen.</span></button>
     <button class="vcard vbig" data-act="vBlank"><b>Tom blankett</b><span class="mut">Självobservation som PDF att skriva ut.</span></button></div><p class="mut" id="v-msg" role="status"></p>`;
   else{const cr=VARD.created?new Date(VARD.created):null;
     const tabs=[['dag','Dag'],['vecka','Vecka'],['blad','Blankett'],['skal','Skäl till förändring']];
-    const nav=vardTab==='dag'||vardTab==='blad'?`<div class="vdate"><button data-vdnav="-1" ${day<=VARD.from?'disabled':''} aria-label="Föregående dag">‹</button><b>${longDate(day)}</b><button data-vdnav="1" ${day>=VARD.to?'disabled':''} aria-label="Nästa dag">›</button></div>`:'';
+    const nav=vardTab==='blad'?`<div class="vdate"><button data-vdnav="-1" ${day<=VARD.from?'disabled':''} aria-label="Föregående dag">‹</button><b>${longDate(day)}</b><button data-vdnav="1" ${day>=VARD.to?'disabled':''} aria-label="Nästa dag">›</button></div>`:'';
     main=`<header class="vhead"><div><h1>${esc(VARD.name||'Patient')}</h1><p class="mut">Måltidsplan med ${S.plan.length} ${S.plan.length===1?'måltid':'måltider'}${cr?' · Delad '+cr.getDate()+' '+MONTHS[cr.getMonth()]:''}</p></div>
-      <span class="vpill">${shortDate(VARD.from)} – ${shortDate(VARD.to)} · Bara läsa</span></header>
+      <span class="vpill">${shortDate(VARD.from)} – ${shortDate(VARD.to)} · Bara läsa</span></header>${vSummary()}
       <div class="vtabs"><div>${tabs.map(([k,l])=>`<button data-vtab="${k}" aria-pressed="${vardTab===k}">${l}</button>`).join('')}</div>${nav}</div>
       ${vardTab==='dag'?vDay(day):vardTab==='vecka'?weekGrid(day):vardTab==='blad'?sheetHTML(day):vReasons()}`}
   return `<div class="vapp">${vSide()}<section class="vmain">${main}</section></div>`;
 }
 document.addEventListener('click',ev=>{const t=ev.target;
-  const p=t.closest('[data-vpat]');if(p){VCUR=+p.dataset.vpat;const o=VFILES[VCUR];loadShare(o);day=o.to;render();return}
+  const p=t.closest('[data-vpat]');if(p){VCUR=+p.dataset.vpat;VPAGE=null;const o=VFILES[VCUR];loadShare(o);day=o.to;vardTab='dag';render();$('#scroller')&&($('#scroller').scrollTop=0);return}
+  const so=t.closest('[data-vsort]');if(so){VSORT=so.dataset.vsort;render();return}
+  if(t.closest('[data-act="vList"]')){VPAGE='list';render();return}
   const n=t.closest('[data-vdnav]');if(n&&VARD){const x=addDays(day,+n.dataset.vdnav);if(x>=VARD.from&&x<=VARD.to){day=x;render()}return}
   const vd=t.closest('[data-vday]');if(vd){day=vd.dataset.vday;render();return}});
 function vardStrip(){const ds=[];for(let d=VARD.from;d<=VARD.to&&ds.length<62;d=addDays(d,1))ds.push(d);
@@ -2283,7 +2326,17 @@ document.addEventListener('click',ev=>{const t=ev.target;
   if(act==='vOpen'){$('#v-file').click();return}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const wk=ev.target.closest&&ev.target.closest('[data-wk]');if(wk)wk.click()}});
+function vFilter(q){q=q.trim().toLowerCase();document.querySelectorAll('.vq').forEach(x=>{if(x.value!==q&&document.activeElement!==x)x.value=q});
+  [['.vplst','.vside .vnone'],['.vplist tbody','.vplist .vnone']].forEach(([w,e])=>{const W=$(w);if(!W)return;let n=0;W.querySelectorAll('[data-vname]').forEach(r=>{const h=!!q&&!r.dataset.vname.includes(q);r.hidden=h;if(!h)n++});const E=$(e);if(E)E.hidden=n>0})}
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('vq'))vFilter(ev.target.value)});
+document.addEventListener('keydown',ev=>{if(!VARDMODE)return;const a=document.activeElement;
+  if(ev.key==='/'&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))){const q=$('#v-q2')||$('#v-q');if(q){ev.preventDefault();q.focus()}}
+  else if(ev.key==='Enter'&&a&&a.classList.contains('vq')){const r=[...document.querySelectorAll((a.id==='v-q2'?'.vplist':'.vplst')+' [data-vname]')].find(x=>!x.hidden);if(r)r.click()}
+  else if(ev.key==='Enter'&&a&&a.matches('tr[data-vpat]'))a.click()});
 document.addEventListener('change',async ev=>{if(ev.target.id!=='v-file'||!ev.target.files[0])return;
+  const fs=[...ev.target.files];
+  if(fs.length>1){let bad=0;for(const f of fs){try{const o=JSON.parse(await f.text());if(!o||o.kind!=='grostund-delning'||!Array.isArray(o.entries))throw 0;const i=VFILES.findIndex(x=>x.name===o.name&&x.from===o.from&&x.to===o.to);if(i>=0)VFILES[i]=o;else VFILES.push(o)}catch(e){bad++}}
+    VPAGE='list';render();if(bad)toast(bad+(bad===1?' fil':' filer')+' gick inte att öppna.',3500);return}
   try{openShare(JSON.parse(await ev.target.files[0].text()))}catch(e){const m=$('#v-msg');if(m)m.textContent='Filen gick inte att öppna. Be patienten skicka den igen från PDF-vyn.'}});
 
 render();if(PENDING_PLAN&&!VARDMODE)setTimeout(planAcceptSheet,300);
